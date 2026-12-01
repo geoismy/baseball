@@ -32,7 +32,14 @@ AI 심판은 **Anthropic Claude Haiku 5.5**를 써요. Gemini API는 약관상 1
 1. **API 키 만들기:** [platform.claude.com](https://platform.claude.com)(Claude Console)에 로그인해서 결제 수단을 등록하고 API 키를 만들어요.
    - claude.ai 구독과 API 요금은 따로예요. 단, **Max·Ultra·Team 구독**은 매달 API 크레딧이 나와요. claude.ai **설정 → 결제 → API credits → Link organization**에서 Console 조직을 연결하면 그 크레딧으로 채점 비용이 나가요. 쓰지 않은 크레딧은 다음 달로 넘어가지 않아요.
    - Pro 구독에는 API 크레딧이 없어서 Console에서 따로 충전해야 해요.
-2. **서버 배포:**
+2. **서버 배포 — 쉬운 방법 (명령어 없이, Cloudflare 대시보드):**
+   1. [dash.cloudflare.com](https://dash.cloudflare.com)에 가입·로그인 → **Workers & Pages → Create → Worker** → 이름 `joy-judge` → **Deploy**.
+   2. **Edit code**를 눌러 안의 코드를 모두 지우고, 저장소의 `worker/dist/worker.js` 내용을 통째로 붙여넣은 뒤 **Deploy**.
+   3. 워커의 **Settings → Variables and Secrets → Add**: 종류 **Secret**, 이름 `ANTHROPIC_API_KEY`, 값에 API 키 → 저장.
+   4. (권장) **Storage & Databases → Workers KV → Create**로 `CB_KV`를 만들고, 워커의 **Settings → Bindings → Add → KV namespace**에서 변수 이름 `CB_KV`로 연결 → 저장. 월 상한·채점 횟수를 정확히 세는 데 필요해요.
+   5. 대시보드 방식에서는 `wrangler.toml`을 쓰지 않아요. 기본값(모델 `claude-haiku-5-5`, 허용 주소 `https://geois.my`, 월 3,000번)이 코드에 들어 있어요. 바꾸려면 Variables에 같은 이름(`ALLOWED_ORIGINS`, `MONTHLY_CALL_LIMIT` 등)으로 추가하세요.
+
+   **서버 배포 — 명령어 방법 (Node.js가 있을 때):**
    ```bash
    cd worker
    npx wrangler login
@@ -201,6 +208,7 @@ AI 심판은 학습한 시점까지의 지식만 알아요. 김천김밥축제(2
 | v1.10 | 2026-12-01 | 비교표 아래 주석(* 나라 전체, 인구 출처, 세계 도시 설명) 글씨를 작게 |
 | v1.11 | 2026-12-01 | 링크 미리보기 이미지(og.jpg)를 로고 + 제목 + '세계 도시 · 한국 시·군' 디자인으로 교체 |
 | v1.12 | 2026-12-01 | AI 심판을 Gemini에서 Claude Haiku 5.5로 교체(Gemini API는 18세 미만 대상 서비스 금지). 학생 안전 규칙(SAFETY) 추가, 시작 화면에 「AI 사용 안내」, 한 글자 답도 서버에서 받도록 수정. 워커 재배포 필요(ANTHROPIC_API_KEY) |
+| v1.13 | 2026-12-01 | 워커 한 파일 버전(worker/dist/worker.js) 추가: Cloudflare 대시보드에 붙여넣기만 하면 배포. 코드 기본값을 월 3,000번·분당 40번으로 |
 
 ## 7. 다음에 할 일 메모
 - 나중에 나라 단위 게임을 만들면 비교표에 **갈등과 협력** 칸을 넣기 (도시보다 나라에 어울리는 범주라서 도시야구에서는 뺐어요). 세계나라야구 버튼은 일단 뺐어요.

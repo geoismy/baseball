@@ -4,9 +4,9 @@
 export const DEFAULTS = {
   MODEL: 'claude-haiku-5-5',          // Anthropic Claude 모델 ID
   ALLOWED_ORIGINS: 'https://geois.my',   // 쉼표로 구분해 여러 개 가능
-  RPM_PER_IP: 20,                // IP 하나당 1분에 허용하는 채점 수 (교실 NAT 고려 시 40~60 권장)
+  RPM_PER_IP: 40,                // IP 하나당 1분에 허용하는 채점 수 (교실 30명이 학교 IP 하나를 공유하는 경우 고려)
   MAX_TRIES_PER_PUZZLE: 3,       // 한 판(같은 세 도시 + 같은 학생 세션)당 채점 횟수
-  MONTHLY_CALL_LIMIT: 20000,     // 월 LLM 호출 상한. 넘으면 503 + 프롬프트 복사 모드로 안내
+  MONTHLY_CALL_LIMIT: 3000,      // 월 LLM 호출 상한(약 6천 원). 넘으면 503 + 프롬프트 복사 모드로 안내
   MAX_CONCURRENT: 4,             // 인스턴스당 동시 LLM 호출 수 (나머지는 대기열에서 차례를 기다림)
   CACHE_TTL_DAYS: 30,
 };
