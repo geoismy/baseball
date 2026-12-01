@@ -33,7 +33,7 @@ AI 심판은 **Anthropic Claude Haiku 5.5**를 써요. Gemini API는 약관상 1
    - claude.ai 구독과 API 요금은 따로예요. 단, **Max·Ultra·Team 구독**은 매달 API 크레딧이 나와요. claude.ai **설정 → 결제 → API credits → Link organization**에서 Console 조직을 연결하면 그 크레딧으로 채점 비용이 나가요. 쓰지 않은 크레딧은 다음 달로 넘어가지 않아요.
    - Pro 구독에는 API 크레딧이 없어서 Console에서 따로 충전해야 해요.
 2. **서버 배포 — 쉬운 방법 (명령어 없이, Cloudflare 대시보드):**
-   1. [dash.cloudflare.com](https://dash.cloudflare.com)에 가입·로그인 → **Workers & Pages → Create → Worker** → 이름 `joy-judge` → **Deploy**.
+   1. [dash.cloudflare.com](https://dash.cloudflare.com)에 가입·로그인 → **Workers & Pages → Create → Worker** → 이름 `joy-baseball` → **Deploy**.
    2. **Edit code**를 눌러 안의 코드를 모두 지우고, 저장소의 `worker/dist/worker.js` 내용을 통째로 붙여넣은 뒤 **Deploy**.
    3. 워커의 **Settings → Variables and Secrets → Add**: 종류 **Secret**, 이름 `ANTHROPIC_API_KEY`, 값에 API 키 → 저장.
    4. (권장) **Storage & Databases → Workers KV → Create**로 `CB_KV`를 만들고, 워커의 **Settings → Bindings → Add → KV namespace**에서 변수 이름 `CB_KV`로 연결 → 저장. 월 상한·채점 횟수를 정확히 세는 데 필요해요.
@@ -45,13 +45,13 @@ AI 심판은 **Anthropic Claude Haiku 5.5**를 써요. Gemini API는 약관상 1
    npx wrangler login
    npx wrangler kv namespace create CB_KV        # 출력된 id를 wrangler.toml의 [[kv_namespaces]]에 넣고 주석 해제
    npx wrangler secret put ANTHROPIC_API_KEY     # 1에서 만든 키 (화면에 붙여넣기)
-   npx wrangler deploy                            # → https://joy-judge.<계정>.workers.dev
+   npx wrangler deploy                            # → https://joy-baseball.<계정>.workers.dev
    ```
 3. **`joy/config.js`에 주소 넣기:**
    ```js
-   window.CITY_BASEBALL_API = 'https://joy-judge.<계정>.workers.dev/api/judge';
+   window.CITY_BASEBALL_API = 'https://joy-baseball.<계정>.workers.dev/api/judge';
    ```
-4. **확인:** `https://joy-judge.<계정>.workers.dev/api/judge/health`에서 `"model":"claude-haiku-5-5"`, `"keyConfigured":true`가 보이면 연결된 거예요.
+4. **확인:** `https://joy-baseball.<계정>.workers.dev/api/judge/health`에서 `"model":"claude-haiku-5-5"`, `"keyConfigured":true`가 보이면 연결된 거예요.
 
 서버는 `https://geois.my`에서 오는 요청만 받아요(`wrangler.toml`의 `ALLOWED_ORIGINS`). 다른 주소(GitHub Pages 등)에도 올리면 그 주소를 쉼표로 더하고 다시 `npx wrangler deploy` 하세요.
 
