@@ -404,6 +404,7 @@ h1,h2,h3,.verdict div{text-wrap:balance}p,li,label{text-wrap:pretty}
 @media(max-width:600px){.cmp tr.ov td{grid-template-columns:1fr;gap:2px;margin-bottom:8px}}
 .answer::placeholder{color:#8a978f;line-height:1.6}
 .cmp td .src{display:block;font:700 10.5px/1.4 "Gothic A1",sans-serif;color:var(--mute);margin-top:2px}
+.cmp td .kg{color:var(--mute);font-weight:700;white-space:nowrap}
 .cmp td .nat{font-size:11px;color:var(--mute);font-weight:700;white-space:nowrap}
 .cmp td.same .nat{color:#7a6420}
 @media(max-width:600px){.cmp td .src{grid-column:2}}
@@ -636,7 +637,7 @@ const kgName=m=>{const z=m&&m.kg;if(!z||!KG_N[z])return '';const hl=/^(Cfb|Cfc|C
 const GW_N={'Alpha++':'알파++','Alpha+':'알파+','Alpha':'알파','Alpha-':'알파−'},TOP3=['뉴욕','런던','도쿄'];
 const gwTok=m=>m&&m.gw&&GW_N[m.gw]?`${TOP3.includes(m.k)?'최상위 세계 도시':'세계 도시'} (${GW_N[m.gw]})`:'';
 /* 범주별로 미리 확인된 자료: 선생님 notes.json > 데이터(별명, 쾨펜 기후) */
-const preOf=(it,k)=>{const n=(noteOf(it)[k]||'').trim();if(n)return {v:n,tag:'<small class="src ver" title="선생님이 확인한 최신 정보예요">✓ 확인된 최신 정보</small>'};const m=it.meta||{};if(k==='nickname'&&m.nk)return {v:m.nk,tag:''};if(k==='climate'&&m.kg&&kgName(m))return {v:kgName(m),tag:`<small class="src" title="쾨펜 기후 구분 (Rubel 외 2016, 1986~2010년 평균)">쾨펜 ${esc(m.kg)}</small>`,only:1};return null};
+const preOf=(it,k)=>{const n=(noteOf(it)[k]||'').trim();if(n)return {v:n,tag:'<small class="src ver" title="선생님이 확인한 최신 정보예요">✓ 확인된 최신 정보</small>'};const m=it.meta||{};if(k==='nickname'&&m.nk)return {v:m.nk,tag:''};if(k==='climate'&&m.kg&&kgName(m))return {v:kgName(m),tag:` <span class="kg" title="쾨펜 기후 구분 (Rubel 외 2016, 1986~2010년 평균)">(${esc(m.kg)})</span>`,only:1};return null};
 function subFull(it){const m=it.meta||{},c=coordTxt(m),nt=noteOf(it),lb=Object.fromEntries((S.g&&S.g.mode==='kr'?CATS_K:CATS)),nts=Object.keys(nt).map(k=>`${lb[k]||k}: ${nt[k]}`).join('; '),nx=nts?`[확인된 최신 정보] ${nts}`:'';const nk=m.nk?`별명 ${m.nk}`:'';if(S.g&&S.g.mode==='kr')return [m.c,isMetro(m)?'':m.ty,c,m.st,m.pop?`인구 ${popTxt(m)}(2025 인구주택총조사)`:'',nk,nx].filter(Boolean).join(', ');return [it.sub,c,m.st,gwTok(m)?gwTok(m).replace(' (',' (GaWC 2026 ')+'':'',m.pop?`인구 ${popTxt(m)}(${popSrc(m)})`:'',kgName(m)?`쾨펜 ${m.kg} ${kgName(m)}`:'',nk,nx].filter(Boolean).join(', ')}
 function startGame(){
  const N=S.cfg.n,pool=drawCities();
