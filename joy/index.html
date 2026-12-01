@@ -257,6 +257,42 @@ textarea{width:100%;resize:vertical}
 /* ── v6 ── */
 h1,h2,h3,.verdict div{text-wrap:balance}p,li,label{text-wrap:pretty}
 #start .ver{margin:clamp(6px,2.2vh,22px) 0 0;font:700 11px/1 "Gothic A1",sans-serif;color:#7fa892;letter-spacing:.04em;opacity:.8}
+#start .howto{display:inline-flex;align-items:center;gap:6px;margin:clamp(6px,1.4vh,14px) auto 0;padding:6px 16px;border-radius:999px;border:1.5px solid #4f9a78;background:rgba(255,255,255,.06);color:#e6f2ea;font:700 14px "Gothic A1",sans-serif;cursor:pointer;transition:background .15s,border-color .15s}
+@media(max-height:690px){#start .logo{width:clamp(140px,min(62vw,calc(22dvh*1.25)),460px)!important}#start .howto{padding:4px 14px;font-size:13px}#start .ver{margin-top:6px!important}}
+#start .howto:hover{background:rgba(255,255,255,.14);border-color:#8fd0ae}
+.howto-sheet{width:min(100%,720px)}
+.howto-body{display:grid;gap:18px;margin-top:6px}
+.howto-body section{background:var(--bg);border-radius:16px;padding:14px 16px}
+.howto-body h3{display:flex;align-items:center;gap:8px;margin:0 0 10px;font:700 19px "IBM Plex Sans KR",sans-serif;color:#1f5a42}
+.howto-body h3 i{font-style:normal;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#1f5a42;color:#fff;font:800 14px "Gothic A1"}
+.ht-step{display:grid;grid-template-columns:5.6em 1fr;gap:4px 10px;align-items:start;margin:8px 0}
+.ht-step>p,.ht-step>.ht-ex,.ht-step>.ht-legend{grid-column:2;margin:0;font-size:15px;line-height:1.6;word-break:keep-all}
+.ht-n{grid-row:span 3;font:800 13px/1.6 "Gothic A1",sans-serif;color:#2b6b50;padding-top:1px}
+.ht-ex{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:6px!important}
+.ht-ex .ok{color:#1d7a4a;font-weight:800;font-size:13.5px;margin-right:10px}.ht-ex .no{color:#c6283b;font-weight:800;font-size:13.5px}
+.ht-row{display:inline-flex;gap:4px}
+.ht-g{display:inline-flex;align-items:center;gap:8px;margin-right:12px}
+.ht-t{display:inline-grid;place-items:center;min-width:30px;height:32px;padding:0 6px;border-radius:8px;background:#fff;border:2px solid #cfd9d2;font:800 16px "IBM Plex Sans KR",sans-serif;color:#1c2b23}
+.ht-t.w{min-width:auto;font-size:13.5px;padding:0 8px;height:30px}
+.ht-t.x{border-color:#c6283b;color:#c6283b;background:#fff0f0}
+.ht-t.a{background:#1c2f55;border-color:#1c2f55;color:#fff}
+.ht-t.s{background:var(--S);border-color:#e0b400}
+.ht-t.b{background:var(--B);border-color:#22b866}
+.ht-t.n{background:#eef1ef;color:#8a978f;border-color:#dde3df}
+.ht-v{display:inline-block;min-width:2.6em;text-align:center;font:900 13px/1.7 Orbitron,"Gothic A1",sans-serif;border-radius:6px;padding:0 6px;color:#0b1d14}
+.ht-v.s{background:var(--S)}.ht-v.b{background:var(--B)}.ht-v.o{background:var(--O);color:#fff}
+.ht-legend{list-style:none;padding:0;display:grid;gap:6px;margin-top:8px!important}
+.ht-legend li{display:flex;align-items:baseline;gap:10px}.ht-legend li>span b:first-child{margin-right:6px}
+.ht-demo{background:#fff;border:2px dashed #cfd9d2;border-radius:12px;padding:10px 12px;margin:10px 0}
+.ht-cap{margin:0 0 8px;font-weight:800;font-size:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ht-demo ol{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.ht-demo li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.ht-demo .ar{color:#8a978f;font-weight:800}
+.ht-demo .why{font-size:14px;color:#3d4a43;flex:1 1 200px;word-break:keep-all}
+.ht-modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.ht-modes>div{background:#fff;border-radius:12px;padding:10px 12px;border:2px solid #dbe5de;font-size:14px;line-height:1.55;word-break:keep-all}
+.ht-modes b{display:block;font:700 16px "IBM Plex Sans KR",sans-serif;color:#1f5a42;margin-bottom:2px}
+@media(max-width:600px){.ht-step{grid-template-columns:1fr}.ht-step>p,.ht-step>.ht-ex,.ht-step>.ht-legend{grid-column:1}.ht-n{grid-row:auto}.ht-modes{grid-template-columns:1fr}.howto-body section{padding:12px}.ht-t.w{font-size:12.5px;padding:0 6px}}
 #start .ailink{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 .aiinfo p,.aiinfo li{font-size:15px;line-height:1.6}.aiinfo ul{padding-left:1.2em;margin:8px 0}
 .site{color:#a9cdb9;font-weight:800;font-size:13px;text-decoration:underline;text-underline-offset:3px;white-space:nowrap;padding:0 4px}
@@ -531,8 +567,9 @@ img.emb{aspect-ratio:1;object-fit:contain;height:auto}
    <button class="mode duel" data-go="duel" aria-pressed="false"><img class="giant" src="img/giants.webp" alt="" aria-hidden="true" decoding="async"><b>대결하기</b><span>9회말 0 : 0 <br>연장전 승부</span></button>
   </div>
   <button class="playball" id="playBall" type="button">PLAY BALL<b>!</b></button>
+  <button class="howto" id="howTo" type="button"><span aria-hidden="true">⚾</span> 숫자야구(도시야구) 하는 법</button>
   <!-- 버전: 고칠 때마다 숫자와 날짜를 올리고 GUIDE.md 「버전 기록」에 한 줄 적기 -->
-  <p class="ver"><span id="ver">v1.16 (20261201)</span> · <button type="button" class="ailink" id="aiInfo">AI 사용 안내</button></p>
+  <p class="ver"><span id="ver">v1.17 (20261201)</span> · <button type="button" class="ailink" id="aiInfo">AI 사용 안내</button></p>
  </div>
 </section>
 
@@ -623,6 +660,48 @@ Object.assign(Sfx,{
  pop(t0=0){this.noise(.25,1800,300,.22,t0,'lowpass')}
 });
 
+/* ═════════ 숫자야구(도시야구) 하는 법 ═════════ */
+function howTo(){
+ const T=(xs,marks=[])=>`<span class="ht-row">${xs.map((x,i)=>`<b class="ht-t ${marks[i]||''}">${x}</b>`).join('')}</span>`;
+ const V=(cls,t)=>`<b class="ht-v ${cls}">${t}</b>`;
+ const html=`<h2 class="disp">숫자야구(도시야구) 하는 법</h2>
+ <div class="howto-body">
+ <section><h3><i>1</i>숫자야구부터 알아봐요</h3>
+  <div class="ht-step"><b class="ht-n">숫자 정하기</b><p>한 사람이 0~9 중에서 <b>서로 다른 숫자 3개</b>를 몰래 정해요.</p>
+   <div class="ht-ex"><span class="ht-g">${T(['1','2','3'])}<span class="ok">✓ 가능</span></span><span class="ht-g">${T(['1','1','2'],['','x',''])}<span class="no">✗ 안 돼요 (1이 두 번)</span></span></div></div>
+  <div class="ht-step"><b class="ht-n">맞히기</b><p>다른 사람이 숫자 3개를 불러요. 정한 사람은 정답 대신 <b>판정</b>만 알려 줘요.</p>
+   <ul class="ht-legend">
+    <li>${V('s','S')}<span><b>스트라이크</b> 숫자도 맞고 <b>자리까지</b> 맞아요.</span></li>
+    <li>${V('b','B')}<span><b>볼</b> 숫자는 들어 있지만 <b>자리가 달라요</b>.</span></li>
+    <li>${V('o','OUT')}<span><b>아웃</b> 맞는 숫자가 <b>하나도 없어요</b>.</span></li>
+   </ul></div>
+  <div class="ht-step"><b class="ht-n">이기기</b><p><b>3S</b>(세 자리 모두 스트라이크)가 나오면 정답! <b>적게 던질수록</b> 잘한 거예요.</p></div>
+  <div class="ht-demo"><p class="ht-cap">예시 · 정답이 ${T(['1','2','3'],['a','a','a'])} 일 때</p>
+   <ol>
+    <li>${T(['4','5','6'],['n','n','n'])}<span class="ar">→</span>${V('o','OUT')}<span class="why">겹치는 숫자가 없어요</span></li>
+    <li>${T(['1','3','5'],['s','b','n'])}<span class="ar">→</span>${V('s','1S')}${V('b','1B')}<span class="why"><b>1</b>은 자리까지 맞고(S), <b>3</b>은 숫자만 맞아요(B)</span></li>
+    <li>${T(['1','2','3'],['s','s','s'])}<span class="ar">→</span>${V('s','3S')}<span class="why">정답! 게임 끝</span></li>
+   </ol></div>
+ </section>
+ <section><h3><i>2</i>도시야구는 숫자 대신 도시로</h3>
+  <div class="ht-step"><b class="ht-n">숨은 도시</b><p>숫자 0~9 대신 <b>도시 카드 10장</b>이 나와요. 컴퓨터가 그중 <b>3곳을 골라 순서대로</b> 숨겨 둬요.</p></div>
+  <div class="ht-step"><b class="ht-n">던지기</b><p>카드를 골라 ①②③ 자리를 채우고 <b>결정</b>을 눌러요. 키보드 숫자 0~9로도 고를 수 있어요.</p></div>
+  <div class="ht-demo"><p class="ht-cap">예시 · 정답이 ${T(['파리','카이로','서울'],['a w','a w','a w'])} 일 때</p>
+   <ol>
+    <li>${T(['리마','도쿄','시드니'],['n w','n w','n w'])}<span class="ar">→</span>${V('o','OUT')}<span class="why">셋 다 정답에 없어요. 이 카드들은 빼고 생각해요!</span></li>
+    <li>${T(['서울','카이로','리마'],['b w','s w','n w'])}<span class="ar">→</span>${V('s','1S')}${V('b','1B')}<span class="why"><b>카이로</b>는 자리까지 맞고, <b>서울</b>은 도시만 맞아요</span></li>
+    <li>${T(['파리','카이로','서울'],['s w','s w','s w'])}<span class="ar">→</span>${V('s','3S')}<span class="why">홈런!</span></li>
+   </ol></div>
+  <div class="ht-step"><b class="ht-n">홈런 다음</b><p>「한 걸음 더: 도시탐색」에서 <b>세 도시의 공통점</b>을 적으면 AI 심판이 채점하고, 세 도시를 나란히 비교한 표를 보여 줘요.</p></div>
+  <div class="ht-modes">
+   <div><b>혼자하기</b><span>몇 구 만에 홈런을 칠 수 있을까요?</span></div>
+   <div><b>대결하기</b><span>두 팀이 같은 문제를 한 구씩 번갈아 던져요. 먼저 홈런을 치는 팀이 이겨요. 상대 팀의 판정도 단서예요!</span></div>
+  </div>
+ </section>
+ </div>
+ <div class="acts"><span class="sp"></span><button class="btn clay" data-x="ok" autofocus>알겠어요, 플레이 볼!</button></div>`;
+ modal(html,'howto-sheet').addEventListener('click',e=>{if(e.target.closest('[data-x=ok]'))closeModal()});
+}
 function modal(html,cls=''){const L=$('#layer');L.innerHTML=`<div class="modal" role="dialog" aria-modal="true"><div class="sheet ${cls}">${html}</div></div>`;const f=L.querySelector('[autofocus]')||L.querySelector('.btn');f&&f.focus();return L.firstElementChild}
 const closeModal=()=>{$('#layer').innerHTML=''};
 function judgeMode(){if(S.cfg.api)return 'server';if(S.noAI||!S.sample)return 'copy';return 'claude'}
@@ -640,6 +719,7 @@ $('#start').addEventListener('click',e=>{
  if(b.dataset.n){S.cfg.n=+b.dataset.n;saveCfg();renderStart();Sfx.tap()}
  else if(b.dataset.kind){S.mode=b.dataset.kind;store.set('mode',S.mode);Sfx.tap();renderStart();if(S.mode==='kr')loadKorea().then(renderStart)}
  else if(b.dataset.go){S.play=b.dataset.go;store.set('play',S.play);Sfx.tap();renderStart()}
+ else if(b.id==='howTo'){Sfx.tap();howTo()}
  else if(b.id==='aiInfo'){Sfx.tap();modal(`<h2 class="disp">AI 사용 안내</h2><div class="aiinfo"><p>이 게임에서 세 도시의 공통점을 채점하고 해설하는 <b>심판은 사람이 아니라 AI</b>(Anthropic의 Claude)예요. AI도 틀릴 수 있으니 해설은 교과서·지도책으로 꼭 확인해 주세요.</p><ul><li>이름·학교·연락처 같은 <b>개인정보는 받지 않아요.</b> 로그인도 없어요.</li><li>채점할 때는 <b>학생이 쓴 공통점 문장과 세 도시 이름만</b> 학교 채점 서버를 거쳐 AI에 보내요.</li><li>공통점 칸에는 개인정보나 도시와 관계없는 내용을 쓰지 마세요. 부적절한 내용은 채점하지 않아요.</li><li>학생 안전을 위한 규칙(나이에 맞는 내용만, 개인정보 묻지 않기)을 AI 심판에게 함께 지시해요.</li><li>이 서비스는 개인정보 보호법 등 학생 보호 관련 법령을 지키도록 운영해요.</li></ul></div><div class="acts"><span class="sp"></span><button class="btn clay" data-x="ok" autofocus>알겠어요</button></div>`).addEventListener('click',e=>{if(e.target.closest('[data-x=ok]'))closeModal()})}
  else if(b.id==='playBall'){(async()=>{if(S.mode==='kr'&&!(await loadKorea())){toast('한국 지도 자료를 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.',3200);return}
   Sfx.playBall();if(S.play==='duel'){openDuelSetup()}else{S.duel=null;S.solo={games:0};showGame();startGame()}})()}
