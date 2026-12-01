@@ -206,11 +206,12 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 export async function callClaude(cfg, req, fetchImpl = fetch) {
   const body = JSON.stringify({
     model: cfg.MODEL,
-    max_tokens: 4096,
+    max_tokens: 12000,             // 생각(adaptive thinking) + 채점 결과
+    output_config: { effort: cfg.EFFORT || 'medium' },   // 생각 깊이: low·medium·high (높을수록 정확하지만 느리고 비쌈)
     system: [{ type: 'text', text: SAFETY }, { type: 'text', text: systemPrompt(req.kind, req.items.length, req.game), cache_control: { type: 'ephemeral' } }],
-    messages: [{ role: 'user', content: userPrompt(req) }],
+    messages: [{ role: 'user', content: userPrompt(req) + '\n\n채점 결과는 반드시 submit_verdict 도구 한 번으로 제출한다.' }],
     tools: [VERDICT_TOOL],
-    tool_choice: { type: 'tool', name: VERDICT_TOOL.name },
+    tool_choice: { type: 'auto' },   // 강제 도구 호출은 생각을 건너뛰고(Haiku 5.5) 최신 모델에서는 오류가 나서 auto + 지시로 유도
   });
   const started = Date.now();
   for (let attempt = 0; attempt < 5; attempt++) {

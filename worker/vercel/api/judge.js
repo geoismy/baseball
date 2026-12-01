@@ -9,7 +9,7 @@ const mem = memoryStore();
 
 export default async function handler(request) {
   const env = {};
-  for (const k of ['ANTHROPIC_API_KEY', 'MODEL', 'CLAUDE_MODEL', 'ALLOWED_ORIGINS', 'RPM_PER_IP', 'MAX_TRIES_PER_PUZZLE', 'MONTHLY_CALL_LIMIT', 'MAX_CONCURRENT', 'CACHE_TTL_DAYS']) {
+  for (const k of ['ANTHROPIC_API_KEY', 'MODEL', 'CLAUDE_MODEL', 'EFFORT', 'ALLOWED_ORIGINS', 'RPM_PER_IP', 'MAX_TRIES_PER_PUZZLE', 'MONTHLY_CALL_LIMIT', 'MAX_CONCURRENT', 'CACHE_TTL_DAYS']) {
     if (process.env[k]) env[k] = process.env[k];
   }
   return handle(request, env, { store: mem });

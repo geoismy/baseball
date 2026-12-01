@@ -1,7 +1,5 @@
-// 도시야구 AI 심판 — Cloudflare 대시보드에 그대로 붙여넣는 한 파일 버전
+// 도시야구 AI 심판 + 게임 화면 — Cloudflare 대시보드에 붙여넣는 한 파일 버전 (게임 화면은 assets 설정이 있어야 나와요)
 // (worker/src/judge-core.js + worker/src/index.js 를 합친 것. 고칠 때는 src를 고치고 다시 합치세요)
-// 필요한 설정: Settings → Variables and Secrets 에 비밀값 ANTHROPIC_API_KEY
-// 권장 설정: Bindings 에 KV namespace 를 변수 이름 CB_KV 로 연결 (채점 횟수·월 상한을 정확히 세기 위해)
 
 // 도시야구 AI 심판 (Anthropic Claude) — 플랫폼 공통 로직 (Cloudflare Workers / Vercel Edge / Node 18+ 모두 동작)
 // API 키는 서버 환경 변수에만 있고, 브라우저로는 절대 보내지 않습니다.
@@ -211,11 +209,12 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 export async function callClaude(cfg, req, fetchImpl = fetch) {
   const body = JSON.stringify({
     model: cfg.MODEL,
-    max_tokens: 4096,
+    max_tokens: 12000,             // 생각(adaptive thinking) + 채점 결과
+    output_config: { effort: cfg.EFFORT || 'medium' },   // 생각 깊이: low·medium·high (높을수록 정확하지만 느리고 비쌈)
     system: [{ type: 'text', text: SAFETY }, { type: 'text', text: systemPrompt(req.kind, req.items.length, req.game), cache_control: { type: 'ephemeral' } }],
-    messages: [{ role: 'user', content: userPrompt(req) }],
+    messages: [{ role: 'user', content: userPrompt(req) + '\n\n채점 결과는 반드시 submit_verdict 도구 한 번으로 제출한다.' }],
     tools: [VERDICT_TOOL],
-    tool_choice: { type: 'tool', name: VERDICT_TOOL.name },
+    tool_choice: { type: 'auto' },   // 강제 도구 호출은 생각을 건너뛰고(Haiku 5.5) 최신 모델에서는 오류가 나서 auto + 지시로 유도
   });
   const started = Date.now();
   for (let attempt = 0; attempt < 5; attempt++) {
@@ -307,14 +306,30 @@ export async function handle(request, env = {}, opts = {}) {
 
 
 /* ───────── Cloudflare Workers 진입점 ───────── */
-// Cloudflare Workers 진입점
-// 배포: npx wrangler deploy   /   키 등록: npx wrangler secret put ANTHROPIC_API_KEY
+// Cloudflare Workers 진입점: 게임 화면(joy 폴더)과 AI 심판(/api/judge)을 한 워커에서 함께 제공
+// 배포: GitHub에 올리면 Cloudflare가 자동 배포 (또는 npx wrangler deploy)
+// 키 등록: Cloudflare 대시보드 Settings → Variables and Secrets 의 Secret ANTHROPIC_API_KEY
 
 const mem = memoryStore(); // KV 바인딩이 없을 때만 쓰는 임시 저장소 (인스턴스별, 재시작 시 초기화)
+const PREFIX = '/baseball'; // 나중에 geois.my/baseball 경로로 연결할 때를 위한 접두어
 
 export default {
   async fetch(request, env) {
-    const store = env.CB_KV || mem;
-    return handle(request, env, { store, ip: request.headers.get('cf-connecting-ip') || undefined });
+    const url = new URL(request.url);
+    // geois.my/baseball → geois.my/baseball/ (상대 경로 이미지·JSON이 제대로 불리도록)
+    if (url.pathname === PREFIX) return Response.redirect(url.origin + PREFIX + '/' + url.search, 301);
+    let path = url.pathname.startsWith(PREFIX + '/') ? url.pathname.slice(PREFIX.length) : url.pathname;
+
+    // AI 심판
+    if (path.startsWith('/api/')) {
+      const store = env.CB_KV || mem;
+      return handle(request, env, { store, ip: request.headers.get('cf-connecting-ip') || undefined });
+    }
+    // 게임 화면 (wrangler.toml 의 [assets] = ../joy)
+    if (env.ASSETS) {
+      const u = new URL(request.url); u.pathname = path;
+      return env.ASSETS.fetch(new Request(u, request));
+    }
+    return new Response('Not found', { status: 404 });
   },
 };
