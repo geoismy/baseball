@@ -75,7 +75,8 @@ textarea{width:100%;resize:vertical}
 .mode.duel::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(90deg,rgba(6,24,17,.1),rgba(6,24,17,.45) 30%,rgba(6,24,17,.45) 70%,rgba(6,24,17,.1));opacity:0;transition:opacity .25s}
 @media(hover:hover){.mode.duel:hover .giant,.mode.duel:focus-visible .giant{opacity:1;transform:scale(1.35)}.mode.duel:hover::after,.mode.duel:focus-visible::after{opacity:1}
  .mode.duel:hover b,.mode.duel:hover span,.mode.duel:focus-visible b,.mode.duel:focus-visible span{color:#fff;opacity:1;text-shadow:0 2px 6px rgba(0,0,0,.7)}}
-@media(hover:none){.mode .giant{display:none}}
+.mode.duel.on .giant{opacity:1;transform:scale(1.35)}.mode.duel.on::after{opacity:1}
+.mode.duel.on b,.mode.duel.on span{color:#fff;opacity:1;text-shadow:0 2px 6px rgba(0,0,0,.7)}
 .mode b{font:700 clamp(26px,4.4vw,38px)/1.05 "IBM Plex Sans KR",sans-serif}
 .mode span{font-size:14px;font-weight:700;opacity:.8}
 .mode.solo{background:var(--clay);border-color:var(--clay);color:#fff}
