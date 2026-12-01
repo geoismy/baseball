@@ -68,6 +68,14 @@ textarea{width:100%;resize:vertical}
 .modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:100%}
 .mode{min-height:clamp(104px,16vh,140px);border-radius:20px;border:3px solid var(--chalk);background:var(--chalk);color:var(--green);text-align:left;padding:16px 20px;display:flex;flex-direction:column;justify-content:center;gap:4px;box-shadow:0 14px 30px -14px #000;transition:transform .12s}
 .mode:hover{transform:translateY(-3px)}
+.mode{text-align:center!important;align-items:center;position:relative}
+.mode b,.mode span{position:relative;z-index:1}
+.mode{overflow:hidden;isolation:isolate}
+.mode .giant{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 14%;transform-origin:50% 22%;z-index:0;pointer-events:none;opacity:0;transform:scale(1.12);transition:opacity .25s,transform .45s ease}
+.mode.duel::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(90deg,rgba(6,24,17,.1),rgba(6,24,17,.45) 30%,rgba(6,24,17,.45) 70%,rgba(6,24,17,.1));opacity:0;transition:opacity .25s}
+@media(hover:hover){.mode.duel:hover .giant,.mode.duel:focus-visible .giant{opacity:1;transform:scale(1.35)}.mode.duel:hover::after,.mode.duel:focus-visible::after{opacity:1}
+ .mode.duel:hover b,.mode.duel:hover span,.mode.duel:focus-visible b,.mode.duel:focus-visible span{color:#fff;opacity:1;text-shadow:0 2px 6px rgba(0,0,0,.7)}}
+@media(hover:none){.mode .giant{display:none}}
 .mode b{font:700 clamp(26px,4.4vw,38px)/1.05 "IBM Plex Sans KR",sans-serif}
 .mode span{font-size:14px;font-weight:700;opacity:.8}
 .mode.solo{background:var(--clay);border-color:var(--clay);color:#fff}
@@ -325,6 +333,19 @@ h1,h2,h3,.verdict div{text-wrap:balance}p,li,label{text-wrap:pretty}
 .inset{position:absolute;left:8px;bottom:8px;width:27%;aspect-ratio:2.4;border:2px solid #fff;border-radius:6px;box-shadow:0 4px 12px rgba(0,0,0,.25);background:#cfe5f2}
 .inset .frame{fill:rgba(198,40,59,.18);stroke:#c6283b;stroke-width:2;vector-effect:non-scaling-stroke}
 .zoomtag{position:absolute;right:8px;top:8px;font:800 12px "Gothic A1";background:rgba(255,255,255,.85);color:#2f6a91;border-radius:6px;padding:2px 8px}
+.mzc{position:absolute;left:8px;top:8px;display:flex;flex-direction:column;gap:4px;z-index:3}
+.mzc button{width:30px;height:30px;border-radius:8px;border:1.5px solid #b9cbd6;background:rgba(255,255,255,.92);color:#2f6a91;font:800 18px/1 "Gothic A1",sans-serif;display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.mzc button:hover{background:#fff;color:#1d4fa8}
+.mzc [data-mz=reset]{font-size:15px;opacity:0;pointer-events:none;transition:opacity .15s}
+.mapbox.mzd .mzc [data-mz=reset]{opacity:1;pointer-events:auto}
+.mapbox svg.map{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.mapbox.mzin svg.map{touch-action:none}
+.mapbox.mzdrag svg.map{cursor:grabbing}
+.mapbox.mzd .gt{display:none}
+.mapbox::after{content:"지도를 한 번 누른 뒤 휠로 확대해요";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(20,40,30,.78);color:#fff;font:700 13px "Gothic A1",sans-serif;padding:6px 12px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap}
+.mapbox.mzhint::after{opacity:1}
+.map .gt{opacity:.8}
+@media(max-width:600px){.mzc{left:5px;top:5px;gap:3px}.mzc button{width:28px;height:28px;font-size:16px}}
 .legend{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:left}
 .legend li{display:flex;align-items:center;gap:8px;background:var(--card);color:var(--ink);border-radius:12px;padding:6px 10px;border:2px solid var(--pc);min-width:0}
 .legend li>span{min-width:0}
@@ -505,11 +526,11 @@ img.emb{aspect-ratio:1;object-fit:contain;height:auto}
   </div>
   <div class="modes" role="group" aria-label="플레이 방식">
    <button class="mode solo" data-go="solo" aria-pressed="true"><b>혼자하기</b><span>몇 구 만에 <br>홈런을 칠까?</span></button>
-   <button class="mode duel" data-go="duel" aria-pressed="false"><b>대결하기</b><span>9회말 0 : 0 <br>연장전 승부</span></button>
+   <button class="mode duel" data-go="duel" aria-pressed="false"><img class="giant" src="img/giants.webp" alt="" aria-hidden="true" decoding="async"><b>대결하기</b><span>9회말 0 : 0 <br>연장전 승부</span></button>
   </div>
   <button class="playball" id="playBall" type="button">PLAY BALL<b>!</b></button>
   <!-- 버전: 고칠 때마다 숫자와 날짜를 올리고 GUIDE.md 「버전 기록」에 한 줄 적기 -->
-  <p class="ver"><span id="ver">v1.15 (20261201)</span> · <button type="button" class="ailink" id="aiInfo">AI 사용 안내</button></p>
+  <p class="ver"><span id="ver">v1.16 (20261201)</span> · <button type="button" class="ailink" id="aiInfo">AI 사용 안내</button></p>
  </div>
 </section>
 
@@ -633,7 +654,10 @@ function coordTxt(m){if(!isFinite(m.lat))return '';const a=Math.abs;return `${m.
 const KG_N={Af:'열대 우림 기후',Am:'열대 몬순 기후',Aw:'사바나 기후',As:'사바나 기후',BWh:'사막 기후',BWk:'사막 기후',BSh:'스텝 기후',BSk:'스텝 기후',Cfa:'온대 습윤 기후',Cfb:'서안 해양성 기후',Cfc:'서안 해양성 기후',Csa:'지중해성 기후',Csb:'지중해성 기후',Csc:'지중해성 기후',Cwa:'온대 겨울 건조 기후',Cwb:'온대 겨울 건조 기후',Cwc:'온대 겨울 건조 기후',Dfa:'냉대 습윤 기후',Dfb:'냉대 습윤 기후',Dfc:'냉대 습윤 기후',Dfd:'냉대 습윤 기후',Dwa:'냉대 겨울 건조 기후',Dwb:'냉대 겨울 건조 기후',Dwc:'냉대 겨울 건조 기후',Dwd:'냉대 겨울 건조 기후',Dsa:'냉대 여름 건조 기후',Dsb:'냉대 여름 건조 기후',Dsc:'냉대 여름 건조 기후',ET:'툰드라 기후',EF:'빙설 기후'};
 /* 열대 위도의 서늘한 온대·툰드라는 높은 고도 때문이라 교과서에서는 고산 기후로 다룸 */
 /* 교육과정에서 따로 배우지 않는 세 번째 글자는 여름·겨울 모습을 앞에 덧붙여 친절하게 (같은 칸 비교는 기본 이름으로) */
-const KG_MOD={Csb:'여름이 선선한 ',Csc:'여름이 서늘한 ',Cwb:'여름이 선선한 ',Cwc:'여름이 서늘한 ',Cfc:'여름이 서늘한 ',Dfc:'여름이 짧고 서늘한 ',Dwc:'여름이 짧고 서늘한 ',Dsc:'여름이 짧고 서늘한 ',Dfd:'겨울이 몹시 추운 ',Dwd:'겨울이 몹시 추운 '};
+const KG_MOD={Af:'일 년 내내 덥고 비가 많은 ',Am:'짧은 건기가 있는 ',Aw:'건기와 우기가 뚜렷한 ',As:'건기와 우기가 뚜렷한 ',BWh:'일 년 내내 덥고 메마른 ',BWk:'메마르고 겨울이 추운 ',BSh:'비가 적고 더운 ',BSk:'비가 적고 겨울이 추운 ',
+ Cfa:'여름이 덥고 비가 고르게 내리는 ',Cfb:'일 년 내내 온화하고 비가 고르게 내리는 ',Cfc:'여름이 서늘한 ',Csa:'여름이 덥고 메마른 ',Csb:'여름이 선선하고 메마른 ',Csc:'여름이 서늘하고 메마른 ',Cwa:'여름이 덥고 비가 많은 ',Cwb:'여름이 선선하고 비가 많은 ',Cwc:'여름이 서늘하고 비가 많은 ',
+ Dfa:'여름이 덥고 겨울이 긴 ',Dfb:'여름이 따뜻하고 겨울이 긴 ',Dfc:'여름이 짧고 서늘한 ',Dfd:'겨울이 몹시 추운 ',Dwa:'여름이 무더운 ',Dwb:'여름이 따뜻한 ',Dwc:'여름이 짧고 서늘한 ',Dwd:'겨울이 몹시 추운 ',Dsa:'여름이 더운 ',Dsb:'여름이 따뜻한 ',Dsc:'여름이 짧고 서늘한 ',
+ ET:'가장 따뜻한 달도 10℃가 안 되는 ',EF:'일 년 내내 얼음에 덮인 '};
 const kgHigh=m=>{const z=m&&m.kg;return !!z&&/^(Cfb|Cfc|Cwb|Cwc|Csb|Csc|ET)$/.test(z)&&(Math.abs(m.lat)<=23.5||m.k==='쿤밍')};
 const kgName=m=>{const z=m&&m.kg;if(!z||!KG_N[z])return '';return kgHigh(m)?'고산 기후':KG_N[z]};
 /* 세계 도시: GaWC 2026 알파 등급만. 최상위 세계 도시는 교과서 기준(뉴욕·런던·도쿄) */
@@ -870,6 +894,41 @@ function confetti(team){
 let WORLD=null;
 const PIN=['#c6283b','#1d4fa8','#0f7a4b'];
 async function loadWorld(){try{const r=await fetch('world.json');if(r.ok)WORLD=(await r.json()).map(c=>c[2]).join('')}catch(e){}}
+/* ═════════ 지도 확대·축소·이동 (버튼, 끌기, 휠, 두 손가락) ═════════ */
+const MZC=`<div class="mzc" role="group" aria-label="지도 확대·축소"><button type="button" data-mz="in" aria-label="확대" title="확대">+</button><button type="button" data-mz="out" aria-label="축소" title="축소">−</button><button type="button" data-mz="reset" aria-label="처음 지도로" title="처음 지도로">⟲</button></div>`;
+const MZ={
+ st(svg){if(!svg._mz){const v=svg.getAttribute('viewBox').split(/\s+/).map(Number),b=(svg.dataset.bx||'').split(/\s+/).map(Number);
+   let bx=v[0],by=v[1],bw=v[2],bh=v[3];if(b.length===4&&b.every(isFinite)){const x2=Math.max(b[0]+b[2],v[0]+v[2]),y2=Math.max(b[1]+b[3],v[1]+v[3]);bx=Math.min(b[0],v[0]);by=Math.min(b[1],v[1]);bw=x2-bx;bh=y2-by}
+   svg._mz={base:v,cur:v.slice(),b:[bx,by,bw,bh],pts:new Map()}}return svg._mz},
+ set(svg,x,y,w,h){const m=MZ.st(svg),[bx,by,bw,bh]=m.b,ar=m.base[2]/m.base[3];
+  /* 비율은 처음 지도 그대로, 너무 작게(16배)나 지도 밖까지 넓게는 못 가게 */
+  w=Math.max(m.base[2]/16,Math.min(w,bw,bh*ar));h=w/ar;
+  x=w>=bw?bx+(bw-w)/2:Math.max(bx,Math.min(bx+bw-w,x));y=h>=bh?by+(bh-h)/2:Math.max(by,Math.min(by+bh-h,y));
+  m.cur=[x,y,w,h];svg.setAttribute('viewBox',`${x} ${y} ${w} ${h}`);
+  const z=m.base[2]/w,k=1/z,moved=Math.abs(z-1)>.01||Math.abs(x-m.base[0])>m.base[2]*.005||Math.abs(y-m.base[1])>m.base[3]*.005;
+  svg.querySelectorAll('.pin').forEach(g=>{const c=g.querySelector('circle'),cx=+c.getAttribute('cx'),cy=+c.getAttribute('cy');g.setAttribute('transform',Math.abs(k-1)<.001?'':`translate(${cx} ${cy}) scale(${k}) translate(${-cx} ${-cy})`)});
+  const box=svg.closest('.mapbox');box.classList.toggle('mzd',moved);box.classList.toggle('mzin',z>1.01);
+  const fr=box.querySelector('.inset .frame');if(fr){fr.setAttribute('x',x);fr.setAttribute('y',y);fr.setAttribute('width',w);fr.setAttribute('height',h)}},
+ pt(svg,cx,cy){const p=new DOMPoint(cx,cy).matrixTransform(svg.getScreenCTM().inverse());return [p.x,p.y]},
+ zoom(svg,f,cx,cy){const m=MZ.st(svg),[x,y,w,h]=m.cur;let px,py;if(cx==null){px=x+w/2;py=y+h/2}else[px,py]=MZ.pt(svg,cx,cy);MZ.set(svg,px-(px-x)/f,py-(py-y)/f,w/f,h/f)},
+ reset(svg){const m=MZ.st(svg);MZ.set(svg,...m.base)}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mz]');if(!b)return;const svg=b.closest('.mapbox').querySelector('svg.map');if(!svg)return;b.closest('.mapbox').dataset.on=1;
+ if(b.dataset.mz==='in')MZ.zoom(svg,1.6);else if(b.dataset.mz==='out')MZ.zoom(svg,1/1.6);else MZ.reset(svg)});
+document.addEventListener('wheel',e=>{const svg=e.target.closest&&e.target.closest('.mapbox svg.map');if(!svg)return;const box=svg.closest('.mapbox');
+ /* 페이지 스크롤을 빼앗지 않도록: 지도를 한 번 누른 뒤이거나 Ctrl(트랙패드 두 손가락 벌리기)일 때만 휠로 확대 */
+ if(!e.ctrlKey&&!box.dataset.on){box.classList.add('mzhint');clearTimeout(box._ht);box._ht=setTimeout(()=>box.classList.remove('mzhint'),1400);return}
+ e.preventDefault();MZ.zoom(svg,Math.exp(-e.deltaY*(e.deltaMode?0.05:0.0022)),e.clientX,e.clientY)},{passive:false});
+document.addEventListener('dblclick',e=>{const svg=e.target.closest&&e.target.closest('.mapbox svg.map');if(!svg)return;e.preventDefault();svg.closest('.mapbox').dataset.on=1;MZ.zoom(svg,e.shiftKey?1/2:2,e.clientX,e.clientY)});
+document.addEventListener('pointerdown',e=>{const svg=e.target.closest&&e.target.closest('.mapbox svg.map');
+ document.querySelectorAll('.mapbox[data-on]').forEach(b=>{if(!svg||b!==svg.closest('.mapbox'))delete b.dataset.on});
+ if(!svg)return;const m=MZ.st(svg);svg.closest('.mapbox').dataset.on=1;m.pts.set(e.pointerId,[e.clientX,e.clientY]);m.last=null;try{svg.setPointerCapture(e.pointerId)}catch(_){}});
+document.addEventListener('pointermove',e=>{const svg=e.target.closest&&e.target.closest('.mapbox svg.map');if(!svg||!svg._mz)return;const m=svg._mz;if(!m.pts.has(e.pointerId))return;
+ const prev=m.pts.get(e.pointerId);m.pts.set(e.pointerId,[e.clientX,e.clientY]);const P=[...m.pts.values()];
+ if(P.length>=2){const d=Math.hypot(P[0][0]-P[1][0],P[0][1]-P[1][1]),mx=(P[0][0]+P[1][0])/2,my=(P[0][1]+P[1][1])/2;if(m.last){MZ.zoom(svg,d/m.last.d,mx,my);const [x,y,w,h]=m.cur,s=w/svg.clientWidth;MZ.set(svg,x-(mx-m.last.mx)*s,y-(my-m.last.my)*s,w,h)}m.last={d,mx,my};return}
+ const [x,y,w,h]=m.cur,s=Math.max(w/svg.clientWidth,h/svg.clientHeight);if(e.pointerType==='touch'&&!svg.closest('.mapbox').classList.contains('mzin'))return;
+ svg.closest('.mapbox').classList.add('mzdrag');MZ.set(svg,x-(e.clientX-prev[0])*s,y-(e.clientY-prev[1])*s,w,h)});
+['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,e=>{document.querySelectorAll('.mapbox svg.map').forEach(svg=>{if(svg._mz){svg._mz.pts.delete(e.pointerId);svg._mz.last=null}});document.querySelectorAll('.mzdrag').forEach(b=>b.classList.remove('mzdrag'))}));
 function mapSvg(ids,fit){
  if(S.g&&S.g.mode==='kr')return kmapSvg(ids);
  const g=S.g,P=ids.map(id=>{const it=g.byId[id],m=it.meta;return{x:m.lon+180,y:90-m.lat,name:it.name}});
@@ -885,7 +944,7 @@ function mapSvg(ids,fit){
  if(y0-9<vy)vy=y0-9;if(y1+11>vy+vh)vy=y1+11-vh;
  if(small){zoom=true;vw=Math.max(44,(x1-x0)*1.5+18,((y1-y0)*1.5+14)*AR);vh=vw/AR;vx=Math.max(0,Math.min(360-vw,(x0+x1)/2-vw/2));vy=Math.max(0,Math.min(180-vh,(y0+y1)/2-vh/2))}
  const boxW=fit&&fit.W>0&&fit.H>0&&fit.W/AR>fit.H?Math.max(Math.min(fit.W,300),fit.H*AR):0;
- const f=vw/100,fs=f*(zoom?3.4:3.6)*(narrow?1.45:1),r=f*1.5*(narrow?1.3:1);
+ const f=vw/100,Wpx=boxW||(fit&&fit.W)||Math.min(innerWidth-40,900),fs=(narrow?13.5:16)*vw/Wpx,r=fs*.42;
  const lines=[[0,'적도'],[23.44,'북회귀선'],[-23.44,'남회귀선'],[66.56,'북극권'],[-66.56,'남극권']].filter(([lat])=>{const y=90-lat;return y>vy+fs&&y<vy+vh-2});
  const boxes=[];
  const pins=P.map((p,i)=>{const w=p.name.length*fs*1.02+fs*.4,h=fs*1.25;
@@ -896,11 +955,11 @@ function mapSvg(ids,fit){
    const hit=boxes.some(b=>bx<b[0]+b[2]&&bx+w>b[0]&&by<b[1]+b[3]&&by+h>b[1])||P.some((q,k)=>k!==i&&q.x>bx-r&&q.x<bx+w+r&&q.y>by-r&&q.y<by+h+r);
    if(inside&&!hit){pick=t;boxes.push([bx,by,w,h]);break}}
   return `<g class="pin"><circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${PIN[i]}"/><text x="${p.x}" y="${p.y+fs*.36}" text-anchor="middle" font-size="${fs*.95}" class="pn">${i+1}</text><text x="${pick[0]}" y="${pick[1]}" text-anchor="${pick[2]}" font-size="${fs}" stroke-width="${fs*.28}" class="pl" fill="${PIN[i]}">${esc(p.name)}</text></g>`});
- return `<div class="mapbox" style="aspect-ratio:${AR.toFixed(3)}${boxW?`;width:${Math.round(boxW)}px`:''}"><svg class="map" viewBox="${vx} ${vy} ${vw} ${vh}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="정답 도시 위치 지도: ${esc(P.map(p=>p.name).join(', '))}">
-  <rect x="${vx}" y="${vy}" width="${vw}" height="${vh}" class="sea"/><path d="${WORLD}" class="land"/>
-  ${lines.map(([lat,t])=>{const tw=t.length*fs*.75,tx=vx+vw-f*1.2-tw,ty=90-lat-f*.7-fs*.75,clash=boxes.some(b=>tx<b[0]+b[2]&&tx+tw>b[0]&&ty<b[1]+b[3]&&ty+fs*.8>b[1]);return `<line x1="${vx}" x2="${vx+vw}" y1="${90-lat}" y2="${90-lat}" class="gl ${lat?'':'eq'}"/>`+(clash?'':`<text x="${vx+vw-f*1.2}" y="${90-lat-f*.7}" text-anchor="end" font-size="${fs*.72}" stroke-width="${fs*.2}" class="gt ${lat?'':'eq'}">${t}</text>`)}).join('')}
+ return `<div class="mapbox" style="aspect-ratio:${AR.toFixed(3)}${boxW?`;width:${Math.round(boxW)}px`:''}"><svg class="map" data-bx="-10 -6 380 192" viewBox="${vx} ${vy} ${vw} ${vh}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="정답 도시 위치 지도: ${esc(P.map(p=>p.name).join(', '))}">
+  <rect x="-1000" y="-1000" width="3000" height="3000" class="sea"/><path d="${WORLD}" class="land"/>
+  ${lines.map(([lat,t])=>{const tw=t.length*fs*.72,tx=vx+vw-f*1.2-tw,ty=90-lat-f*.7-fs*.72,clash=boxes.some(b=>tx<b[0]+b[2]&&tx+tw>b[0]&&ty<b[1]+b[3]&&ty+fs*.8>b[1]);return `<line x1="-10" x2="370" y1="${90-lat}" y2="${90-lat}" class="gl ${lat?'':'eq'}"/>`+(clash?'':`<text x="${vx+vw-f*1.2}" y="${90-lat-f*.7}" text-anchor="end" font-size="${fs*.7}" stroke-width="${fs*.18}" class="gt ${lat?'':'eq'}">${t}</text>`)}).join('')}
   ${pins.join('')}</svg>
-  ${zoom?`<svg class="inset" viewBox="0 15 360 150" aria-hidden="true"><rect x="0" y="15" width="360" height="150" class="sea"/><path d="${WORLD}" class="land"/><rect x="${vx}" y="${vy}" width="${vw}" height="${vh}" class="frame"/></svg><span class="zoomtag">확대 지도</span>`:''}</div>`;
+  ${zoom?`<svg class="inset" viewBox="0 15 360 150" aria-hidden="true"><rect x="0" y="15" width="360" height="150" class="sea"/><path d="${WORLD}" class="land"/><rect x="${vx}" y="${vy}" width="${vw}" height="${vh}" class="frame"/></svg><span class="zoomtag">확대 지도</span>`:''}${MZC}</div>`;
 }
 
 function kmapSvg(ids){
@@ -909,7 +968,7 @@ function kmapSvg(ids){
  const W=KR.w,H=KR.h,AR=1.15,xs=U.map(u=>u.x),ys=U.map(u=>u.y),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
  let vh=H+10,vw=vh*AR,vx=(W-vw)/2,vy=-5,zoom=false;
  if(x1-x0<150&&y1-y0<140){zoom=true;vw=Math.max(170,(x1-x0)+150,((y1-y0)+120)*AR);vh=vw/AR;vx=(x0+x1)/2-vw/2;vy=(y0+y1)/2-vh/2}
- const narrow=matchMedia('(max-width:600px)').matches,f=vw/100,fs=f*(narrow?5.4:4.4),r=f*(narrow?2.2:1.8);
+ const narrow=matchMedia('(max-width:600px)').matches,f=vw/100,fs=f*(narrow?4.4:3.5),r=f*(narrow?1.8:1.45);
  const boxes=[];
  const pins=U.map((p,i)=>{const w=p.name.length*fs*1.02+fs*.4,h=fs*1.25;
   const tries=[[p.x+r*1.4,p.y+fs*.38,'start'],[p.x-r*1.4,p.y+fs*.38,'end'],[p.x,p.y+r+fs*1.05,'middle'],[p.x,p.y-r-fs*.35,'middle']];
@@ -920,12 +979,12 @@ function kmapSvg(ids){
    if(inside&&!hit){pick=t;boxes.push([bx,by,w,h]);break}}
   return `<g class="pin"><circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${PIN[i]}"/><text x="${p.x}" y="${p.y+fs*.36}" text-anchor="middle" font-size="${fs*.95}" class="pn">${i+1}</text><text x="${pick[0]}" y="${pick[1]}" text-anchor="${pick[2]}" font-size="${fs}" stroke-width="${fs*.28}" class="pl" fill="${PIN[i]}">${esc(p.name)}</text></g>`});
  const all=KR.sg.map(u=>u[2]).join('');
- return `<div class="mapbox kmap" style="--ar:${AR};aspect-ratio:${AR}"><svg class="map" viewBox="${vx} ${vy} ${vw} ${vh}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="정답 시·군 위치 지도: ${esc(U.map(p=>p.name).join(', '))}">
-  <rect x="${vx}" y="${vy}" width="${vw}" height="${vh}" class="sea"/><path d="${KR.nb}" class="kn"/><path d="${KR.nk}" class="kn"/>
+ return `<div class="mapbox kmap" style="--ar:${AR};aspect-ratio:${AR}"><svg class="map" data-bx="-5 -5 ${W+10} ${H+10}" viewBox="${vx} ${vy} ${vw} ${vh}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="정답 시·군 위치 지도: ${esc(U.map(p=>p.name).join(', '))}">
+  <rect x="-3000" y="-3000" width="8000" height="8000" class="sea"/><path d="${KR.nb}" class="kn"/><path d="${KR.nk}" class="kn"/>
   <path d="${all}" class="ku"/>${U.map((u,i)=>`<path d="${u.d}" class="kh" fill="${PIN[i]}"/>`).join('')}
   <path d="${KR.sd.map(x=>x[1]).join('')}" class="ksd"/>
   ${pins.join('')}</svg>
-  ${zoom?`<svg class="inset kinset" viewBox="-5 -5 ${W+10} ${H+10}" aria-hidden="true"><rect x="-5" y="-5" width="${W+10}" height="${H+10}" class="sea"/><path d="${KR.sd.map(x=>x[1]).join('')}" class="land"/><rect x="${vx}" y="${vy}" width="${vw}" height="${vh}" class="frame"/></svg><span class="zoomtag">확대 지도</span>`:''}</div>`;
+  ${zoom?`<svg class="inset kinset" viewBox="-5 -5 ${W+10} ${H+10}" aria-hidden="true"><rect x="-5" y="-5" width="${W+10}" height="${H+10}" class="sea"/><path d="${KR.sd.map(x=>x[1]).join('')}" class="land"/><rect x="${vx}" y="${vy}" width="${vw}" height="${vh}" class="frame"/></svg><span class="zoomtag">확대 지도</span>`:''}${MZC}</div>`;
 }
 /* ═════════ 홈런 화면 ═════════ */
 function fitMaps(){if(!S.g||S.g.mode==='kr')return;
@@ -1058,7 +1117,7 @@ function rulesW(nw,k){return `0. 답하지 않음(noAttempt): 학생이 "모르�
  - 원칙: 나라가 아니라 그 ${k} 자체의 특징을 쓴다. ${k}만의 특징이 따로 없어 나라 전체의 특징을 쓸 때는 끝에 "(나라 전체의 특성)"을 붙인다. 예) 종교: 이슬람교(나라 전체의 특성), 언어: 카탈루냐어·에스파냐어
  - 수도 여부, 나라에서 인구 몇 위인지, 인구 수는 목록 괄호 안에 자료로 주어지므로 cityFacts의 짧은 칸에는 쓰지 않는다(overview에서는 그 자료대로 자연스럽게 언급해도 된다). 그 자료와 어긋나는 말도 하지 않는다.
  - name: ${k} 이름
- - overview 개요: 그 ${k}를 처음 보는 학생이 이 글만 읽어도 이해할 수 있도록 3~4문장(180~260자)의 줄글로 쓴다. 나라 안에서의 위상과 맡은 역할(수도, 경제·금융 중심지, 항구, 공업 도시 등), 대표 산업, 대표 랜드마크, 지리적 특징을 자연스럽게 이어서 설명한다. 해요체로 쓰고, 목록 괄호 안의 인구·순위·기후 자료와 어긋나지 않게 하며, 확실한 사실만 쓴다.
+ - overview 개요: 그 ${k}를 처음 보는 학생이 이 글만 읽어도 이해할 수 있도록 4~5문장(220~330자)의 줄글로 쓴다. 표의 다른 칸(위상·별명·역사·인물·랜드마크·위치·지형·기후·산업)을 종합하는 글이다. 나라 안에서의 위상과 맡은 역할(수도, 경제·금융 중심지, 항구, 공업 도시 등), 대표 산업, 대표 랜드마크를 자연스럽게 이어서 설명하되, 칸의 내용을 나열하듯 되풀이하지 말고 '왜 그런지'를 풀어 준다. 별명이 있으면 그 별명이 왜 붙었는지 꼭 설명하고, 그 도시만의 독특한 점이나 학생이 궁금해할 만한 점(예: 수도가 여러 곳인 까닭, 도시 이름의 뜻과 유래, 특이한 지형·기후가 생긴 까닭, 산업이 발달한 까닭)을 한두 가지 골라 풀어 준다. 해요체로 쓰고, 목록 괄호 안의 인구·순위·기후 자료와 어긋나지 않게 하며, 확실한 사실만 쓴다.
  - role 나라 안 역할: 그 ${k}가 나라 안에서 맡는 역할을 아래 낱말에서 1~3개 골라 " · "로 잇는다. 확실한 것만 고르고, 없으면 "". 낱말: 옛 수도, 관문 도시, 항구 도시, 물류 중심지, 경제 중심지, 금융 중심지, 산업 도시, 관광 도시, 종교 중심지, 학술·문화 중심지, 행정 중심지, 계획 도시, 국경 도시, 군사 요충지
  - nickname 별명·슬로건: 널리 알려진 별명이나 도시의 공식 슬로건 (예: 빛의 도시, 빅 애플, I amsterdam). 괄호 안에 별명이 주어지면 그것을 쓰고, 확실히 아는 다른 별명이 있을 때만 덧붙인다. 슬로건은 자주 바뀌므로 확실한 현재 것만 쓴다. 없거나 확실하지 않으면 ""
  - landmark 랜드마크: 대표 건축물·명소 한두 개
@@ -1095,7 +1154,7 @@ function rulesK(nw){return `0. 답하지 않음(noAttempt): 학생이 "모르겠
 6. cityFacts: 시·군마다 하나씩, 지리의 주요 범주를 짧은 명사구(25자 안팎, history·person은 45자 안팎)로 정리한다. 단 overview는 줄글이다. 학생이 세 시·군을 나란히 비교하는 표로 쓰인다. 광역시·특별시는 시 전체를 하나로 본다.
  - 소속 시·도, 시·군 구분, 도청 소재지 여부는 목록 괄호 안에 자료로 주어지므로 그 자료와 어긋나는 말을 하지 않는다.
  - name: 시·군 이름
- - overview 개요: 그 시·군을 처음 보는 학생이 이 글만 읽어도 이해할 수 있도록 3~4문장(150~230자)의 줄글로 쓴다. 도(또는 나라) 안에서의 위상과 맡은 역할(도청 소재지, 공업 도시, 관광 도시, 교통 중심지 등), 대표 산업·특산물, 대표 명소, 지리적 특징을 자연스럽게 이어서 설명한다. 해요체로 쓰고, 목록 괄호 안의 인구·위상 자료와 어긋나지 않게 하며, 확실한 사실만 쓴다.
+ - overview 개요: 그 시·군을 처음 보는 학생이 이 글만 읽어도 이해할 수 있도록 4~5문장(200~300자)의 줄글로 쓴다. 표의 다른 칸(위상·별명·역사·인물·명소·위치·지형·특산물)을 종합하는 글이다. 도(또는 나라) 안에서의 위상과 맡은 역할(도청 소재지, 공업 도시, 관광 도시, 교통 중심지 등), 대표 산업·특산물, 대표 명소를 자연스럽게 이어서 설명하되, 칸의 내용을 나열하듯 되풀이하지 말고 '왜 그런지'를 풀어 준다. 별명이 있으면 그 별명이 왜 붙었는지 꼭 설명하고, 그 시·군만의 독특한 점이나 학생이 궁금해할 만한 점(예: 지명의 뜻과 유래, 특산물이 유명해진 까닭, 특이한 지형이 생긴 까닭, 도시가 커진 까닭)을 한두 가지 골라 풀어 준다. 해요체로 쓰고, 목록 괄호 안의 인구·위상 자료와 어긋나지 않게 하며, 확실한 사실만 쓴다.
  - role 역할: 그 시·군이 맡는 역할을 아래 낱말에서 1~3개 골라 " · "로 잇는다. 확실한 것만 고르고, 없으면 "". 낱말: 옛 도읍, 항구 도시, 공업 도시, 관광 도시, 교육 도시, 행정 중심지, 교통 중심지, 군사 도시, 혁신도시, 신도시, 농업 지역, 어업 지역, 섬 지역, 접경 지역, 휴양 도시
  - nickname 별명·슬로건: 널리 알려진 별명이나 시·군의 공식 슬로건. 괄호 안에 별명이 주어지면 그것을 쓴다. 슬로건은 자주 바뀌므로(2026년 7월 민선 9기 출범 때 많이 바뀜) 확실한 현재 것만 쓴다. 없거나 확실하지 않으면 ""
  - landmark 랜드마크: 대표 명소나 문화유산 한두 개
