@@ -1,13 +1,13 @@
-// 도시야구 AI 심판 — 플랫폼 공통 로직 (Cloudflare Workers / Vercel Edge / Node 18+ 모두 동작)
+// 도시야구 AI 심판 (Anthropic Claude) — 플랫폼 공통 로직 (Cloudflare Workers / Vercel Edge / Node 18+ 모두 동작)
 // API 키는 서버 환경 변수에만 있고, 브라우저로는 절대 보내지 않습니다.
 
 export const DEFAULTS = {
-  GEMINI_MODEL: 'gemini-3.1-flash-lite',
+  MODEL: 'claude-haiku-5-5',          // Anthropic Claude 모델 ID
   ALLOWED_ORIGINS: 'https://geois.my',   // 쉼표로 구분해 여러 개 가능
   RPM_PER_IP: 20,                // IP 하나당 1분에 허용하는 채점 수 (교실 NAT 고려 시 40~60 권장)
   MAX_TRIES_PER_PUZZLE: 3,       // 한 판(같은 세 도시 + 같은 학생 세션)당 채점 횟수
   MONTHLY_CALL_LIMIT: 20000,     // 월 LLM 호출 상한. 넘으면 503 + 프롬프트 복사 모드로 안내
-  MAX_CONCURRENT: 4,             // 무료 등급은 분당 한도가 낮아서 동시 호출을 적게             // 인스턴스당 동시 LLM 호출 수 (나머지는 대기열에서 차례를 기다림)
+  MAX_CONCURRENT: 4,             // 인스턴스당 동시 LLM 호출 수 (나머지는 대기열에서 차례를 기다림)
   CACHE_TTL_DAYS: 30,
 };
 const KINDS = ['도시', '나라', '인물', '사건', '기타'];
@@ -29,7 +29,7 @@ export function validate(body) {
   if (items.some(it => !it.name)) return { error: '항목 이름이 비어 있습니다.' };
   if (new Set(items.map(i => i.name)).size !== items.length) return { error: '항목은 서로 달라야 합니다.' };
   const answer = clean(body.answer, 200);
-  if (answer.length < 2) return { error: '답안이 너무 짧습니다.' };
+  if (answer.length < 1) return { error: '답안이 비어 있습니다.' };
   const session = clean(body.session, 40).replace(/[^a-zA-Z0-9_-]/g, '') || 'anon';
   const game = body.game === 'kr' ? 'kr' : 'world';
   return { kind, game, items, answer, session };
@@ -114,6 +114,11 @@ export function userPrompt({ kind, items, answer }) {
   const list = items.map((it, i) => `${i + 1}. ${it.name}${it.sub ? ` (${it.sub})` : ''}`).join('\n');
   return `[${items.length === 4 ? '네' : '세'} ${kind}]\n${list}\n\n[학생 답안]\n<<<${answer}>>>`;
 }
+/* 학생(미성년자) 대상 서비스용 안전 규칙: 모든 채점 지시문 맨 앞에 붙는다 */
+export const SAFETY = `[안전 규칙] 이 게임의 사용자는 초·중·고 학생(18세 미만)이다. 모든 출력은 학생 나이에 알맞아야 한다.
+- 폭력·선정·혐오·차별·자해·불법 행위 내용을 쓰지 않는다. 역사적 사건(전쟁, 학살, 재난)은 교과서 수준으로 사실만 담담하게 적고 자극적인 묘사를 하지 않는다.
+- 학생 답안에 욕설, 혐오 표현, 선정적·폭력적 내용, 개인정보(이름·학교·연락처·주소)가 있으면 채점하지 않는다. 이때 isFactuallyTrue는 false, score는 0, wrongItems와 alsoCommon과 pairCommon은 빈 배열, cityFacts는 정상적으로 채우고, feedback에는 "도시의 공통점만 적어 주세요."처럼 짧고 정중하게 안내한다. 그 내용을 되풀이하지 않는다.
+- 학생에게 개인정보를 묻지 않는다. 너는 사람이 아니라 AI 심판이다.`;
 const CAT_KEYS = ['role', 'nickname', 'landmark', 'loc', 'terrain', 'climate', 'history', 'lang', 'religion', 'product', 'food', 'festival', 'etc'];
 export const RESPONSE_SCHEMA = {
   type: 'OBJECT',
@@ -130,6 +135,19 @@ export const RESPONSE_SCHEMA = {
   required: ['noAttempt', 'isFactuallyTrue', 'score', 'wrongItems', 'feedback', 'cityFacts', 'alsoCommon', 'pairCommon'],
   propertyOrdering: ['noAttempt', 'isFactuallyTrue', 'score', 'wrongItems', 'feedback', 'cityFacts', 'alsoCommon', 'pairCommon'],
 };
+
+// 대문자 타입 스키마(OBJECT, STRING …)를 Claude 도구 입력용 JSON Schema로 바꾼다
+function toJsonSchema(n) {
+  if (Array.isArray(n)) return n.map(toJsonSchema);
+  if (!n || typeof n !== 'object') return n;
+  const o = {};
+  for (const [k, v] of Object.entries(n)) {
+    if (k === 'propertyOrdering') continue;
+    o[k] = k === 'type' ? String(v).toLowerCase() : (k === 'properties' ? Object.fromEntries(Object.entries(v).map(([pk, pv]) => [pk, toJsonSchema(pv)])) : toJsonSchema(v));
+  }
+  return o;
+}
+export const VERDICT_TOOL = { name: 'submit_verdict', description: '학생 답안의 채점 결과와 도시 비교 자료를 제출한다.', input_schema: toJsonSchema(RESPONSE_SCHEMA) };
 
 // 지도만 봐도 아는 '당연한 공통점'은 걸러 낸다
 const TRIVIAL = /(북|남)반구에\s*(있|속|위치)|(북|남)위\s*약?\s*\d+\s*도?에서\s*\d+\s*도?\s*사이|월보다\s*\d+\s*월|평균\s*기온이\s*더\s*(높|낮)|사람이\s*(많이\s*)?(살|사)|교통의\s*중심/;
@@ -183,36 +201,39 @@ async function withSlot(max, fn) {
   try { return await fn(); } finally { active--; const next = waiting.shift(); next && next(); }
 }
 
-/* ───────── Gemini 호출 + 지수 백오프 ───────── */
+/* ───────── Claude 호출 + 지수 백오프 ───────── */
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-export async function callGemini(cfg, req, fetchImpl = fetch) {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.GEMINI_MODEL)}:generateContent`;
-  const generationConfig = { temperature: 0.2, maxOutputTokens: 4096, responseMimeType: 'application/json', responseSchema: RESPONSE_SCHEMA };
-  if (cfg.THINKING_LEVEL) generationConfig.thinkingConfig = { thinkingLevel: cfg.THINKING_LEVEL };
+export async function callClaude(cfg, req, fetchImpl = fetch) {
   const body = JSON.stringify({
-    systemInstruction: { parts: [{ text: systemPrompt(req.kind, req.items.length, req.game) }] },
-    contents: [{ role: 'user', parts: [{ text: userPrompt(req) }] }],
-    generationConfig,
+    model: cfg.MODEL,
+    max_tokens: 4096,
+    system: [{ type: 'text', text: SAFETY }, { type: 'text', text: systemPrompt(req.kind, req.items.length, req.game), cache_control: { type: 'ephemeral' } }],
+    messages: [{ role: 'user', content: userPrompt(req) }],
+    tools: [VERDICT_TOOL],
+    tool_choice: { type: 'tool', name: VERDICT_TOOL.name },
   });
   const started = Date.now();
   for (let attempt = 0; attempt < 5; attempt++) {
     let res;
     try {
-      res = await fetchImpl(url, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': cfg.GEMINI_API_KEY }, body });
+      res = await fetchImpl('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': cfg.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' }, body });
     } catch (e) { res = null; }
     if (res && res.ok) {
       const data = await res.json();
-      const text = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+      const tool = (data?.content || []).find(b => b.type === 'tool_use' && b.name === VERDICT_TOOL.name);
+      if (tool && tool.input) return normalizeVerdict(tool.input);
+      const text = (data?.content || []).map(b => b.text || '').join('');
       return normalizeVerdict(text);
     }
     const status = res ? res.status : 0;
-    if (res && status !== 429 && status < 500) { const t = await res.text(); throw Object.assign(new Error(`gemini_${status}`), { detail: t.slice(0, 300) }); }
+    // 429(요청 많음)·529(과부하)·5xx만 다시 시도
+    if (res && status !== 429 && status < 500) { const t = await res.text(); throw Object.assign(new Error(`claude_${status}`), { detail: t.slice(0, 300) }); }
     const ra = res && parseFloat(res.headers.get('retry-after'));
     const wait = ra ? ra * 1000 : Math.min(8000, 500 * 2 ** attempt) + Math.random() * 400;  // 0.5s,1s,2s,4s,8s + 지터
     if (Date.now() - started + wait > 25000) break;
     await sleep(wait);
   }
-  throw Object.assign(new Error('gemini_busy'), { status: 503 });
+  throw Object.assign(new Error('llm_busy'), { status: 503 });
 }
 
 /* ───────── HTTP 핸들러 ───────── */
@@ -226,6 +247,7 @@ const json = (obj, status, headers) => new Response(JSON.stringify(obj), { statu
 export async function handle(request, env = {}, opts = {}) {
   const cfg = { ...DEFAULTS, ...Object.fromEntries(Object.entries(env).filter(([, v]) => typeof v === 'string' || typeof v === 'number')) };
   ['RPM_PER_IP', 'MAX_TRIES_PER_PUZZLE', 'MONTHLY_CALL_LIMIT', 'MAX_CONCURRENT', 'CACHE_TTL_DAYS'].forEach(k => { cfg[k] = Number(cfg[k]) || DEFAULTS[k]; });
+  if (cfg.CLAUDE_MODEL) cfg.MODEL = cfg.CLAUDE_MODEL;
   const store = opts.store || memoryStore();
   const origin = request.headers.get('origin') || '';
   const H = corsHeaders(cfg, origin);
@@ -234,10 +256,10 @@ export async function handle(request, env = {}, opts = {}) {
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: H });
   if (request.method === 'GET' && url.pathname.endsWith('/health')) {
     const month = new Date().toISOString().slice(0, 7);
-    return json({ ok: true, model: cfg.GEMINI_MODEL, keyConfigured: !!cfg.GEMINI_API_KEY, monthCalls: await peek(store, `m:${month}`), monthLimit: cfg.MONTHLY_CALL_LIMIT }, 200, H);
+    return json({ ok: true, model: cfg.MODEL, keyConfigured: !!cfg.ANTHROPIC_API_KEY, monthCalls: await peek(store, `m:${month}`), monthLimit: cfg.MONTHLY_CALL_LIMIT }, 200, H);
   }
   if (request.method !== 'POST') return json({ error: 'POST만 지원합니다.' }, 405, H);
-  if (!cfg.GEMINI_API_KEY) return json({ error: '서버에 API 키가 설정되지 않았습니다.', fallback: 'copy' }, 503, H);
+  if (!cfg.ANTHROPIC_API_KEY) return json({ error: '서버에 API 키가 설정되지 않았습니다.', fallback: 'copy' }, 503, H);
 
   const raw = await request.text();
   if (raw.length > 4000) return json({ error: '요청이 너무 큽니다.' }, 413, H);
@@ -247,7 +269,7 @@ export async function handle(request, env = {}, opts = {}) {
 
   // 1) 같은 문제 + 같은 답안은 캐시에서 바로 (호출·횟수 차감 없음)
   const norm = req.answer.toLowerCase().replace(/[\s.,!?~'"]/g, '');
-  const cacheKey = `c:${await sha(['v11', req.game, cfg.GEMINI_MODEL, req.kind, ...req.items.map(i => i.name), norm].join('|'))}`;
+  const cacheKey = `c:${await sha(['v12', req.game, cfg.MODEL, req.kind, ...req.items.map(i => i.name), norm].join('|'))}`;
   const hit = await store.get(cacheKey);
   if (hit) return json({ ...JSON.parse(hit), cached: true }, 200, H);
 
@@ -266,14 +288,14 @@ export async function handle(request, env = {}, opts = {}) {
 
   await bump(store, `ip:${ip}:${minute}`, 120);
   try {
-    const verdict = await withSlot(cfg.MAX_CONCURRENT, () => callGemini(cfg, req, opts.fetch));
+    const verdict = await withSlot(cfg.MAX_CONCURRENT, () => callClaude(cfg, req, opts.fetch));
     await bump(store, `t:${puzzle}`, 6 * 3600);
     await bump(store, `m:${month}`, 40 * 86400);
     await store.put(cacheKey, JSON.stringify(verdict), { expirationTtl: cfg.CACHE_TTL_DAYS * 86400 });
     return json(verdict, 200, H);
   } catch (e) {
     console.error('judge_error', e.message, e.detail || '');
-    if (e.message === 'gemini_busy') return json({ error: 'AI 심판이 붐벼요. 잠시 후 다시 제출해 주세요.', code: 'busy' }, 503, { ...H, 'retry-after': '5' });
+    if (e.message === 'llm_busy') return json({ error: 'AI 심판이 붐벼요. 잠시 후 다시 제출해 주세요.', code: 'busy' }, 503, { ...H, 'retry-after': '5' });
     return json({ error: '채점 중 오류가 났어요. 프롬프트 복사 모드를 이용해 주세요.', fallback: 'copy' }, 502, H);
   }
 }

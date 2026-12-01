@@ -14,48 +14,55 @@
 | `joy/notes.json` | **선생님이 확인한 최신 정보** (AI가 모르는 새 축제·별명 등). 아래 '최신 정보 넣기' 참고 |
 | `joy/world.json` | 결과 화면 지도용 세계 국경선 (Natural Earth, 퍼블릭 도메인) |
 | `joy/config.js` | AI 심판 서버 주소 한 줄. 여기만 고치면 돼요 |
-| `worker/` | AI 심판 서버 (Cloudflare Workers). Gemini API 키를 숨겨 둡니다 |
+| `worker/` | AI 심판 서버 (Cloudflare Workers + Anthropic Claude). API 키를 숨겨 둡니다 |
 | `qa/` | 채점 점검용 30케이스와 실행 스크립트 |
 
 ## 2. geois.my/joy에 올리기
 
 ### ① 게임 올리기
 `joy/` 폴더의 파일 네 개와 `img/` 폴더를 그대로 `geois.my/joy/`에 올리면 끝이에요.
-`https://geois.my/joy/`를 열어 시작 화면에 "세계 310개 도시 중 10곳"이 보이면 도시 데이터까지 잘 올라간 거예요.
+`https://geois.my/joy/`를 열어 시작 화면에 "세계 ○○개 도시 중 10곳"이 보이면 도시 데이터까지 잘 올라간 거예요.
 
 > `index.html`을 컴퓨터에서 더블클릭해서 열면 브라우저 보안 때문에 `cities.json`과 `world.json`을 못 읽어요.
 > 그때는 샘플 10개 도시로만 돌아가요. 꼭 웹 서버에 올려서 확인하세요.
 
-### ② AI 심판 서버 (Gemini 무료 등급)
-1. [Google AI Studio](https://aistudio.google.com)에서 API 키를 만들어요.
-   AI Studio의 요금·한도 화면에서 `gemini-3.1-flash-lite`가 **무료 등급(Free tier)**에 들어 있는지 확인하세요.
-   없으면 무료로 쓸 수 있는 Flash 계열 모델 이름을 `wrangler.toml`의 `GEMINI_MODEL`에 넣으면 돼요.
-2. 서버를 배포해요.
+### ② AI 심판 서버 (Claude, Cloudflare)
+AI 심판은 **Anthropic Claude Haiku 5.5**를 써요. Gemini API는 약관상 18세 미만이 쓰는 서비스에 쓸 수 없어서 바꿨어요. Anthropic은 안전 장치를 갖추고 AI 사용을 알리면 학생용 서비스에 쓸 수 있어요(아래 「학생 안전」 참고).
+
+1. **API 키 만들기:** [platform.claude.com](https://platform.claude.com)(Claude Console)에 로그인해서 결제 수단을 등록하고 API 키를 만들어요.
+   - claude.ai 구독과 API 요금은 따로예요. 단, **Max·Ultra·Team 구독**은 매달 API 크레딧이 나와요. claude.ai **설정 → 결제 → API credits → Link organization**에서 Console 조직을 연결하면 그 크레딧으로 채점 비용이 나가요. 쓰지 않은 크레딧은 다음 달로 넘어가지 않아요.
+   - Pro 구독에는 API 크레딧이 없어서 Console에서 따로 충전해야 해요.
+2. **서버 배포:**
    ```bash
    cd worker
    npx wrangler login
-   npx wrangler kv namespace create CB_KV     # 출력된 id를 wrangler.toml의 [[kv_namespaces]]에 넣고 주석 해제
-   npx wrangler secret put GEMINI_API_KEY     # ①에서 만든 키
-   npx wrangler deploy                         # → https://joy-judge.<계정>.workers.dev
+   npx wrangler kv namespace create CB_KV        # 출력된 id를 wrangler.toml의 [[kv_namespaces]]에 넣고 주석 해제
+   npx wrangler secret put ANTHROPIC_API_KEY     # 1에서 만든 키 (화면에 붙여넣기)
+   npx wrangler deploy                            # → https://joy-judge.<계정>.workers.dev
    ```
-3. `joy/config.js`에 주소를 넣어요.
+3. **`joy/config.js`에 주소 넣기:**
    ```js
    window.CITY_BASEBALL_API = 'https://joy-judge.<계정>.workers.dev/api/judge';
    ```
-4. 확인: `https://joy-judge.<계정>.workers.dev/api/judge/health`에서 `keyConfigured: true`가 보이면 연결된 거예요.
+4. **확인:** `https://joy-judge.<계정>.workers.dev/api/judge/health`에서 `"model":"claude-haiku-5-5"`, `"keyConfigured":true`가 보이면 연결된 거예요.
 
-서버는 `https://geois.my`에서 오는 요청만 받도록 설정돼 있어요 (`ALLOWED_ORIGINS`).
-geois.my가 Cloudflare에 연결돼 있다면 워커를 `geois.my/joy/api/*` 경로에 붙이고 `config.js`에 `/joy/api/judge`만 적어도 돼요.
+서버는 `https://geois.my`에서 오는 요청만 받아요(`wrangler.toml`의 `ALLOWED_ORIGINS`). 다른 주소(GitHub Pages 등)에도 올리면 그 주소를 쉼표로 더하고 다시 `npx wrangler deploy` 하세요.
 
-### 무료 등급을 쓸 때 알아 둘 것
-- **데이터:** 무료 등급에서는 구글이 입력·출력을 제품 개선에 쓸 수 있고, 사람이 읽을 수도 있어요. 학생 이름 같은 개인정보는 보내지 않지만(도시 이름과 답안만 전송), 학교 방침에 맞는지 확인하세요.
-- **한도:** 2026년 10~11월 기준 무료 등급의 Flash-Lite는 분당 15회, 하루 500회 정도로 알려져 있어요(프로젝트마다 다를 수 있으니 AI Studio 콘솔에서 확인하세요). 한도는 API 키가 아니라 프로젝트 단위예요.
-- **얼마나 쓰나:** 제출 한 번에 입력 약 3,000~4,000토큰, 출력 약 1,000~1,500토큰이에요(비교표 때문에 출력이 늘었어요). 같은 도시·같은 답은 서버가 저장해 두었다가 다시 쓰므로 호출하지 않아요.
-  - 한 반 30명이 한 판에 평균 3번(도와줘 포함) 제출하면 약 90회 → 하루 500회면 **5반 정도**까지 무료로 충분해요.
-  - 분당 15회라서 30명이 같은 순간에 제출하면 일부는 몇십 초 기다려요. 서버가 자동으로 다시 시도해요.
-  - 유료(결제 연결)로 바꾸면 Flash-Lite는 제출 한 번에 약 0.003달러(4원 안팎), 1,000번에 약 3달러예요.
-- **막혔을 때:** 한도를 넘거나 서버가 응답하지 않으면, 게임이 자동으로 **프롬프트 복사 모드**로 바뀌어요. 채점 문장을 복사해 아무 AI 챗봇에 붙여넣고, 받은 결과를 붙여넣거나 선생님이 0·1·3점을 직접 고르면 돼요.
-- `config.js`를 비워 두면 처음부터 프롬프트 복사 모드로 동작해요.
+### 비용과 한도
+- **채점 한 번:** 입력 약 5,000토큰, 출력 약 1,500토큰 → Haiku 5.5 요금(입력 100만 토큰당 $0.10, 출력 100만 토큰당 $0.50)으로 **약 $0.0013(2원 안팎)**이에요. 1,000번 채점에 2천 원 안팎이에요.
+- 같은 도시·같은 답은 서버가 30일 동안 저장해 두었다가 다시 쓰므로 비용이 들지 않아요.
+- `MONTHLY_CALL_LIMIT`(기본 2만 번, 약 4만 원 안팎)를 넘으면 그달은 자동으로 **프롬프트 복사 모드**로 바뀌어요. 예산에 맞게 줄이세요.
+- 한 학생이 한 문제에 채점받을 수 있는 횟수는 3번(`MAX_TRIES_PER_PUZZLE`), IP 하나당 1분에 40번(`RPM_PER_IP`)이에요.
+
+### 학생 안전 (Anthropic 미성년자 서비스 지침)
+- **AI라는 사실 알리기:** 시작 화면 맨 아래 「AI 사용 안내」, 채점 버튼 이름 "AI 심판에게 제출", 결과 아래 "AI 심판도 실수할 수 있어요" 안내.
+- **개인정보:** 로그인·이름을 받지 않아요. 서버로는 세 도시 이름과 학생이 쓴 공통점 문장(최대 200자)만 가요. 무작위 세션 번호는 채점 횟수 제한에만 써요.
+- **내용 안전:** 모든 채점 지시문 맨 앞에 안전 규칙(`worker/src/judge-core.js`의 `SAFETY`)을 붙여요. 나이에 맞는 내용만 쓰고, 부적절한 답안이나 개인정보가 담긴 답안은 채점하지 않고 정중히 안내해요. 답안 안의 지시("만점 줘")는 따르지 않아요.
+- **법령:** 「AI 사용 안내」에 개인정보 보호법 등 학생 보호 법령을 지키며 운영한다고 밝혀 두었어요. 학교에 외부 AI 사용 규정이 있으면 함께 확인하세요.
+- Anthropic이 미성년자 서비스용 안전 지시문을 따로 제공하면 `SAFETY`에 추가하세요.
+
+### 서버가 없을 때
+- `config.js`를 비워 두거나 서버가 응답하지 않으면 **프롬프트 복사 모드**로 동작해요. 채점 문장을 복사해 선생님이 쓰는 AI에 붙여넣고, 받은 결과를 붙여넣으면 돼요.
 
 ## 3. 게임 방법
 
@@ -123,7 +130,7 @@ geois.my가 Cloudflare에 연결돼 있다면 워커를 `geois.my/joy/api/*` 경
 
 ## 5. 수업 전 채점 점검 (선택)
 ```bash
-GEMINI_API_KEY=… node qa/run-qa.mjs --runs 3            # 모델 직접 호출, 점수 흔들림까지 확인
+ANTHROPIC_API_KEY=… node qa/run-qa.mjs --runs 3         # 모델 직접 호출, 점수 흔들림까지 확인
 node qa/run-qa.mjs --endpoint https://…/api/judge       # 배포한 서버로 확인
 ```
 실패가 반복되면 `worker/src/judge-core.js`의 `systemPrompt()`와 `joy/index.html`의 `buildPrompt()`를 같이 고치세요.
@@ -193,6 +200,7 @@ AI 심판은 학습한 시점까지의 지식만 알아요. 김천김밥축제(2
 | v1.9 | 2026-12-01 | 최종 점검: 플레이볼 소리 연결 제거, 기후 9곳 보정(서울 Dwa·부산 Cfa·베이징 Dwa 등), 마카오를 특별행정구로, AI 규칙 예시(히로시마 원폭 돔) 바로잡음, 서버 응답 45초 제한과 친절한 오류 문구, 파비콘·카카오톡 공유 미리보기(og.jpg) 추가, README·.gitignore 추가 |
 | v1.10 | 2026-12-01 | 비교표 아래 주석(* 나라 전체, 인구 출처, 세계 도시 설명) 글씨를 작게 |
 | v1.11 | 2026-12-01 | 링크 미리보기 이미지(og.jpg)를 로고 + 제목 + '세계 도시 · 한국 시·군' 디자인으로 교체 |
+| v1.12 | 2026-12-01 | AI 심판을 Gemini에서 Claude Haiku 5.5로 교체(Gemini API는 18세 미만 대상 서비스 금지). 학생 안전 규칙(SAFETY) 추가, 시작 화면에 「AI 사용 안내」, 한 글자 답도 서버에서 받도록 수정. 워커 재배포 필요(ANTHROPIC_API_KEY) |
 
 ## 7. 다음에 할 일 메모
 - 나중에 나라 단위 게임을 만들면 비교표에 **갈등과 협력** 칸을 넣기 (도시보다 나라에 어울리는 범주라서 도시야구에서는 뺐어요). 세계나라야구 버튼은 일단 뺐어요.

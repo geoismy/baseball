@@ -249,6 +249,8 @@ h1,h2,h3,.verdict div{text-wrap:balance}p,li,label{text-wrap:pretty}
 #start .note.city span{opacity:.75;font-size:12px}
 #start .note.city{min-height:88px}
 #start .ver{margin:-4px 0 0;font:700 11px/1 "Gothic A1",sans-serif;color:#7fa892;letter-spacing:.04em;opacity:.8}
+#start .ailink{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.aiinfo p,.aiinfo li{font-size:15px;line-height:1.6}.aiinfo ul{padding-left:1.2em;margin:8px 0}
 .site{color:#a9cdb9;font-weight:800;font-size:13px;text-decoration:underline;text-underline-offset:3px;white-space:nowrap;padding:0 4px}
 .site:hover{color:var(--S)}
 #start .site{font-size:14px;margin-top:4px}
@@ -502,7 +504,7 @@ img.emb{aspect-ratio:1;object-fit:contain;height:auto}
   <button class="playball" id="playBall" type="button">PLAY BALL<b>!</b></button>
   <p class="note city" id="cityNote">도시를 불러오는 중…</p>
   <!-- 버전: 고칠 때마다 숫자와 날짜를 올리고 GUIDE.md 「버전 기록」에 한 줄 적기 -->
-  <p class="ver" id="ver">v1.11 (20261201)</p>
+  <p class="ver"><span id="ver">v1.12 (20261201)</span> · <button type="button" class="ailink" id="aiInfo">AI 사용 안내</button></p>
  </div>
 </section>
 
@@ -614,6 +616,7 @@ $('#start').addEventListener('click',e=>{
  if(b.dataset.n){S.cfg.n=+b.dataset.n;saveCfg();renderStart();Sfx.tap()}
  else if(b.dataset.kind){S.mode=b.dataset.kind;store.set('mode',S.mode);Sfx.tap();renderStart();if(S.mode==='kr')loadKorea().then(renderStart)}
  else if(b.dataset.go){S.play=b.dataset.go;store.set('play',S.play);Sfx.tap();renderStart()}
+ else if(b.id==='aiInfo'){Sfx.tap();modal(`<h2 class="disp">AI 사용 안내</h2><div class="aiinfo"><p>이 게임에서 세 도시의 공통점을 채점하고 해설하는 <b>심판은 사람이 아니라 AI</b>(Anthropic의 Claude)예요. AI도 틀릴 수 있으니 해설은 교과서·지도책으로 꼭 확인해 주세요.</p><ul><li>이름·학교·연락처 같은 <b>개인정보는 받지 않아요.</b> 로그인도 없어요.</li><li>채점할 때는 <b>학생이 쓴 공통점 문장과 세 도시 이름만</b> 학교 채점 서버를 거쳐 AI에 보내요.</li><li>공통점 칸에는 개인정보나 도시와 관계없는 내용을 쓰지 마세요. 부적절한 내용은 채점하지 않아요.</li><li>학생 안전을 위한 규칙(나이에 맞는 내용만, 개인정보 묻지 않기)을 AI 심판에게 함께 지시해요.</li><li>이 서비스는 개인정보 보호법 등 학생 보호 관련 법령을 지키도록 운영해요.</li></ul></div><div class="acts"><span class="sp"></span><button class="btn clay" data-x="ok" autofocus>알겠어요</button></div>`).addEventListener('click',e=>{if(e.target.closest('[data-x=ok]'))closeModal()})}
  else if(b.id==='playBall'){(async()=>{if(S.mode==='kr'&&!(await loadKorea())){toast('한국 지도 자료를 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.',3200);return}
   Sfx.playBall();if(S.play==='duel'){openDuelSetup()}else{S.duel=null;S.solo={games:0};showGame();startGame()}})()}
 });
@@ -1085,10 +1088,16 @@ function rulesK(nw){return `0. 답하지 않음(noAttempt): 학생이 "모르겠
 9. 지어내지 않기: 모든 항목에서 확실하지 않은 사실, 숫자, 연도, 이름은 쓰지 않는다. 그럴듯하게 꾸며 낸 내용보다 빈칸이나 빈 배열이 낫다. 단, 괄호 안에 [확인된 최신 정보]가 있으면 선생님이 확인한 사실이다. 네 학습 자료에 없더라도 참으로 받아들여 팩트체크에 쓰고, cityFacts의 해당 칸에도 그대로 넣는다.
 10. 문체: 모든 문장은 다정한 해요체 한글로 쓴다("~해요", "~예요"). "~랍니다", "~습니다"를 섞지 않는다. 한자(예: 面, 港)는 쓰지 않는다.`}
 const OUTW='{"noAttempt": false, "isFactuallyTrue": true, "score": 3, "wrongItems": [], "feedback": "", "cityFacts": [{"name": "", "role": "", "nickname": "", "landmark": "", "loc": "", "terrain": "", "climate": "", "history": "", "lang": "", "religion": "", "product": "", "food": "", "etc": ""}], "alsoCommon": [], "pairCommon": [{"cities": ["", ""], "text": ""}]}',OUTK='{"noAttempt": false, "isFactuallyTrue": true, "score": 3, "wrongItems": [], "feedback": "", "cityFacts": [{"name": "", "role": "", "nickname": "", "landmark": "", "loc": "", "terrain": "", "climate": "", "history": "", "product": "", "food": "", "festival": "", "etc": ""}], "alsoCommon": [], "pairCommon": [{"cities": ["", ""], "text": ""}]}';
+const SAFETY=`[안전 규칙] 이 게임의 사용자는 초·중·고 학생(18세 미만)이다. 모든 출력은 학생 나이에 알맞아야 한다.
+- 폭력·선정·혐오·차별·자해·불법 행위 내용을 쓰지 않는다. 역사적 사건(전쟁, 학살, 재난)은 교과서 수준으로 사실만 담담하게 적고 자극적인 묘사를 하지 않는다.
+- 학생 답안에 욕설, 혐오 표현, 선정적·폭력적 내용, 개인정보(이름·학교·연락처·주소)가 있으면 채점하지 않는다. 이때 isFactuallyTrue는 false, score는 0, wrongItems와 alsoCommon과 pairCommon은 빈 배열, cityFacts는 정상적으로 채우고, feedback에는 "도시의 공통점만 적어 주세요."처럼 짧고 정중하게 안내한다. 그 내용을 되풀이하지 않는다.
+- 학생에게 개인정보를 묻지 않는다. 너는 사람이 아니라 AI 심판이다.`;
 function buildPrompt(ans){
  const g=S.g,k=g.mode==='kr'?'시·군':g.kind,nw=g.secret.length===4?'네':'세';
  const list=g.secret.map((id,i)=>{const it=g.byId[id];return `${i+1}. ${it.name} (${subFull(it)})`}).join('\n');
- return `너는 초·중·고 학생용 지리·역사 추리 게임 「도시야구」의 AI 심판이다.
+ return `${SAFETY}
+
+너는 초·중·고 학생용 지리·역사 추리 게임 「도시야구」의 AI 심판이다.
 학생은 아래 ${g.mode==='kr'?'대한민국의 ':''}${nw} ${k}의 공통점을 직접 찾아 서술했다.
 
 [${nw} ${k}]

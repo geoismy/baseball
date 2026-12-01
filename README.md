@@ -20,7 +20,7 @@ joy/      정적 웹 페이지 (그대로 웹 서버에 올리면 됨)
   notes.json   선생님이 확인한 최신 정보 (AI가 모르는 새 사실)
   config.js    AI 심판 서버 주소
   img/         로고와 구단 엠블럼
-worker/   AI 심판 서버 (Cloudflare Workers, Gemini API)
+worker/   AI 심판 서버 (Cloudflare Workers + Anthropic Claude)
 qa/       AI 채점 일관성 점검 스크립트
 GUIDE.md  설치·운영·자료 설명서 (먼저 읽어 주세요)
 ```
@@ -28,12 +28,16 @@ GUIDE.md  설치·운영·자료 설명서 (먼저 읽어 주세요)
 ## 빠른 시작
 
 1. `joy/` 폴더를 웹 서버에 올립니다. 로컬에서 볼 때는 `cd joy && python3 -m http.server`로 연 뒤 <http://localhost:8000>에 들어갑니다. 파일을 더블클릭해서 열면 JSON을 읽지 못해요.
-2. AI 심판 서버: `cd worker && npx wrangler deploy`로 배포하고, `npx wrangler secret put GEMINI_API_KEY`로 키를 등록합니다. 배포된 주소를 `joy/config.js`에 넣습니다.
+2. AI 심판 서버: Claude Console(platform.claude.com)에서 API 키를 만들고, `cd worker && npx wrangler secret put ANTHROPIC_API_KEY`로 등록한 뒤 `npx wrangler deploy`로 배포합니다. 배포된 주소를 `joy/config.js`에 넣습니다.
 3. `worker/wrangler.toml`의 `ALLOWED_ORIGINS`에 게임을 올린 주소를 넣습니다. GitHub Pages에도 올린다면 `https://아이디.github.io`도 쉼표로 함께 적어야 해요.
 
 서버를 연결하지 않아도 게임은 됩니다. 이때 공통점 채점은 "프롬프트 복사" 방식(프롬프트를 복사해 아무 AI에 붙여넣고 답을 다시 붙여넣기)으로 바뀌어요.
 
 **API 키는 절대 `joy/` 폴더나 저장소에 넣지 마세요.** 키는 워커의 비밀값(secret)으로만 둡니다.
+
+## AI 사용과 학생 안전
+
+공통점 채점은 AI(Anthropic Claude)가 합니다. 학생(18세 미만)이 쓰는 서비스라서 Anthropic의 미성년자 서비스 지침에 따라 AI 사용 사실을 화면에 알리고(「AI 사용 안내」), 개인정보를 받지 않으며(세 도시 이름과 답안 문장만 전송), 모든 채점 지시문에 학생 안전 규칙을 붙입니다. 이 서비스는 개인정보 보호법 등 학생 보호 관련 법령을 지키도록 운영합니다. 자세한 내용은 `GUIDE.md`의 「학생 안전」을 보세요.
 
 ## 자료 출처
 

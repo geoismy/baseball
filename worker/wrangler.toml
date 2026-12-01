@@ -2,16 +2,15 @@ name = "joy-judge"
 main = "src/index.js"
 compatibility_date = "2026-11-01"
 
-# 비밀값은 여기 쓰지 말고: npx wrangler secret put GEMINI_API_KEY
+# 비밀값은 여기 쓰지 말고: npx wrangler secret put ANTHROPIC_API_KEY
 [vars]
-GEMINI_MODEL = "gemini-3.1-flash-lite"
-ALLOWED_ORIGINS = "https://geois.my"
+MODEL = "claude-haiku-5-5"     # Anthropic Claude Haiku 5.5 (채점 한 번에 약 2원)
+ALLOWED_ORIGINS = "https://geois.my"   # 게임을 올린 주소. 여러 개면 쉼표로
 RPM_PER_IP = "40"              # 교실 30명이 학교 공인 IP 하나를 공유하는 경우를 고려
 MAX_TRIES_PER_PUZZLE = "3"
-MONTHLY_CALL_LIMIT = "20000"   # 무료 등급이면 비용은 0원. 하루 한도를 넘으면 서버가 프롬프트 복사 모드로 안내
+MONTHLY_CALL_LIMIT = "20000"   # 월 채점 상한(약 4만 원 안팎). 넘으면 프롬프트 복사 모드로 안내
 MAX_CONCURRENT = "4"
 CACHE_TTL_DAYS = "30"
-# THINKING_LEVEL = "low"       # 모델이 지원하는 경우에만 설정
 
 # 권장: 레이트리밋·캐시·월 카운터를 인스턴스 간에 공유하려면 KV를 연결하세요.
 #   npx wrangler kv namespace create CB_KV   → 출력된 id를 아래에 붙여넣기
