@@ -123,6 +123,10 @@ textarea{width:100%;resize:vertical}
 .slots{display:grid;grid-template-columns:repeat(var(--k,3),minmax(0,1fr));gap:clamp(6px,1vw,14px)}
 .slot{border:3px dashed #a88b66;border:3px dashed light-dark(#a88b66,#6b5238);border-radius:14px;min-height:clamp(64px,13vh,150px);display:flex;align-items:center;justify-content:center;text-align:center;padding:6px;background:#efe2cf;background:light-dark(#efe2cf,#3a2b1d);touch-action:none;user-select:none;-webkit-user-select:none}
 .slot.filled{border-style:solid;border-color:var(--clay);background:var(--card);cursor:grab}
+.slot{position:relative}
+.slot .sn{position:absolute;top:4px;left:8px;font:800 12px/1 "Gothic A1",sans-serif;color:#a88b66;pointer-events:none}
+.slot.filled .sn{color:var(--clay)}
+@media(max-width:700px){.slot .sn{top:3px;left:6px;font-size:10px}}
 .slot.over,.card.over{border-color:var(--S)!important;box-shadow:0 0 0 4px rgba(255,210,63,.4)}
 .pitch{--pc:var(--clay);min-width:clamp(84px,11vw,150px);border-radius:14px;border:0;background:var(--pc);color:#fff;font:700 clamp(17px,2vw,26px)/1.1 "IBM Plex Sans KR";display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px;text-align:center}
 .pitch:hover{filter:brightness(1.1)}.pitch:disabled{opacity:.45;filter:saturate(.6)}
@@ -588,7 +592,7 @@ img.emb{aspect-ratio:1;object-fit:contain;height:auto}
   <!-- 야구에 바치는 작은 헌정: 우승 두 번, 그리고 별 하나 -->
   <p class="tribute"><a href="https://www.youtube.com/watch?v=khFW61c9rCQ" target="_blank" rel="noopener noreferrer" aria-label="유튜브 영상">🏆</a><a href="https://www.youtube.com/watch?v=nSPC8o_n7Ks" target="_blank" rel="noopener noreferrer" aria-label="유튜브 영상">🏆</a><a href="https://www.youtube.com/watch?v=DTE3oymdnok" target="_blank" rel="noopener noreferrer" aria-label="유튜브 영상">⭐</a></p>
   <!-- 버전: 고칠 때마다 숫자와 날짜를 올리고 GUIDE.md 「버전 기록」에 한 줄 적기 -->
-  <p class="ver"><span id="ver">v1.26 (20261201)</span> · <button type="button" class="ailink" id="aiInfo">AI 사용 안내</button></p>
+  <p class="ver"><span id="ver">v1.27 (20261201)</span> · <button type="button" class="ailink" id="aiInfo">AI 사용 안내</button></p>
  </div>
 </section>
 
@@ -815,7 +819,7 @@ function renderMain(){
  if(g.phase!=='play'){renderBonus();return}
  const D=S.duel,tm=D?D.teams[D.half%2]:null;
  $('#main').innerHTML=`
- <div class="plate" id="plate"><div class="slots" id="slots" style="--k:${g.n}">${g.slots.map((id,i)=>{const it=id&&g.byId[id];return `<div class="slot ${it?'filled':''}" data-slot="${i}" role="button" tabindex="0" aria-label="${i+1}번째 자리 ${it?esc(it.name)+', 누르면 빼기':'비어 있음'}">${it?nameHtml(it):''}</div>`}).join('')}</div>
+ <div class="plate" id="plate"><div class="slots" id="slots" style="--k:${g.n}">${g.slots.map((id,i)=>{const it=id&&g.byId[id];return `<div class="slot ${it?'filled':''}" data-slot="${i}" role="button" tabindex="0" aria-label="${i+1}번째 자리 ${it?esc(it.name)+', 누르면 빼기':'비어 있음'}"><b class="sn" aria-hidden="true">${i+1}</b>${it?nameHtml(it):''}</div>`}).join('')}</div>
   </div>
  <div class="cards" id="cards" role="group" aria-label="후보 도시">${g.items.map((it,i)=>{const sl=g.slots.indexOf(it.id);return `<div class="card ${sl>=0?'used':''}" data-id="${it.id}" ${sl>=0?`data-slot="${sl+1}"`:''} role="button" tabindex="0" aria-label="${esc(it.name)}, ${esc(it.sub)}"><span class="key">${(i+1)%10}</span>${nameHtml(it)}<span class="cs" style="--m:${it.sub.length}">${esc(it.sub)}</span></div>`}).join('')}</div>
   <button class="pitch wide" id="pitchBtn" ${g.slots.every(Boolean)?'':'disabled'} ${tm?`style="--pc:${tm.c}"`:''}>${ICON.ball}<span>결정</span></button>
@@ -1415,7 +1419,7 @@ function stopTimer(){if(S.timer){clearInterval(S.timer.id);S.timer=null}$('#time
 function tickTimer(){
  if(!S.timer)return;const left=Math.max(0,Math.ceil((S.timer.end-Date.now())/1000));
  const v=$('#timerV');if(v){v.textContent=fmtTime(left);v.style.color=left<=5?'var(--O)':''}
- if(left<=0){stopTimer();if(S.duel&&S.g.phase==='play'&&!busy){busy=true;Sfx.result(0,0);S.duel.half++;renderAll();batterSplash(S.duel.teams[S.duel.half%2],`시간 초과! ${halfLabel(S.duel.half)}`).then(()=>{busy=false;startTimer()})}}
+ if(left<=0){stopTimer();if(S.duel&&S.g.phase==='play'&&!busy){busy=true;Sfx.result(0,0);S.duel.half++;S.g.slots=Array(S.g.n).fill(null);renderAll();batterSplash(S.duel.teams[S.duel.half%2],`시간 초과! ${halfLabel(S.duel.half)}`).then(()=>{busy=false;startTimer()})}}
 }
 
 /* ═════════ 대결 설정: 엠블럼으로 구단 고르기 ═════════ */
