@@ -588,7 +588,7 @@ img.emb{aspect-ratio:1;object-fit:contain;height:auto}
   <!-- 야구에 바치는 작은 헌정: 우승 두 번, 그리고 별 하나 -->
   <p class="tribute"><a href="https://www.youtube.com/watch?v=khFW61c9rCQ" target="_blank" rel="noopener noreferrer" aria-label="유튜브 영상">🏆</a><a href="https://www.youtube.com/watch?v=nSPC8o_n7Ks" target="_blank" rel="noopener noreferrer" aria-label="유튜브 영상">🏆</a><a href="https://www.youtube.com/watch?v=DTE3oymdnok" target="_blank" rel="noopener noreferrer" aria-label="유튜브 영상">⭐</a></p>
   <!-- 버전: 고칠 때마다 숫자와 날짜를 올리고 GUIDE.md 「버전 기록」에 한 줄 적기 -->
-  <p class="ver"><span id="ver">v1.25 (20261201)</span> · <button type="button" class="ailink" id="aiInfo">AI 사용 안내</button></p>
+  <p class="ver"><span id="ver">v1.26 (20261201)</span> · <button type="button" class="ailink" id="aiInfo">AI 사용 안내</button></p>
  </div>
 </section>
 
@@ -1141,6 +1141,8 @@ function renderBonus(){
   <div class="row"><span class="sp"></span><button class="btn mid" id="helpAns">도와줘</button><button class="btn clay" id="submitAns">AI 심판에게 제출</button></div>`}
  </div>`;
 }
+/* 종교는 큰 이름(크리스트교·이슬람교 등)끼리 비교: '기독교'·'가톨릭'·'개신교'도 크리스트교로 본다 */
+const relKey=v=>{if(!v)return v;const t=v.replace(/\(.*?\)/g,'').trim();return /기독교|크리스트교|그리스도교|가톨릭|천주교|개신교|정교회|성공회|루터교/.test(t)?'크리스트교':/이슬람/.test(t)?'이슬람교':t};
 function verdictHtml(r){
  const g=S.g,cls=r.noAttempt?'ask':!r.isFactuallyTrue?'no':r.score===3?'yes':'meh';
  const head=r.noAttempt?'괜찮아요, 같이 알아봐요!':!r.isFactuallyTrue?'틀렸어요':r.score===3?'맞았어요!':r.score===1?'맞았어요! 그런데 보면 바로 아는 공통점이에요':'맞긴 한데, 너무 당연한 말이에요';
@@ -1150,7 +1152,7 @@ function verdictHtml(r){
  const facts=its.map((it,i)=>r.cityFacts?.find(c=>idxOf(c.name)===i)||(r.cityFacts?.length===its.length&&!r.cityFacts[i].name?r.cityFacts[i]:null)||r.cityFacts?.[i]||null);
  const same=(vals,i)=>{const key=v=>v.replace(natRe,'').replace(/[\s·,.()]/g,'');const v=vals[i];return v?vals.filter(x=>x&&key(x)===key(v)).length:0};
  const cell=(v,i,vals,extra='',hl=true,pre='')=>`<td style="--pc:${PIN[i]}" data-c="${esc(its[i].name)}"${hl&&same(vals,i)>1?(same(vals,i)>=its.length?' class="same" title="세 곳 모두 같아요"':' class="same two" title="두 곳이 같아요"'):''}><span>${v?pre+esc(v).replace(/\s*\((나라 전체의 특성|나라 전체 특성|나라 공통)\)/g,'<sup class="nat" title="나라 전체의 특성">*</sup>'):'–'}</span>${extra}</td>`;
- const rows=[],catRow=([k,lb])=>{const pre=its.map(it=>preOf(it,k)),core=t=>t.replace(/\(.*?\)/g,'').replace(/[\s·]/g,''),vals=facts.map((f,i)=>{const a=(f&&f[k]||'').trim(),p=pre[i];if(!p)return a;const n=p.v;if(p.only||!a)return n;return a.replace(/[\s·]/g,'').includes(core(n))||core(n).includes(a.replace(/\(.*?\)/g,'').replace(/[\s·]/g,''))?n:`${n} · ${a}`});if(vals.some(Boolean)||((k==='nickname'||k==='person')&&facts.some(Boolean)))rows.push(`<tr><th scope="row">${lb}</th>${vals.map((v,i)=>cell(v,i,vals,pre[i]?pre[i].tag:'',true,pre[i]&&pre[i].pre||'')).join('')}</tr>`)};
+ const rows=[],catRow=([k,lb])=>{const pre=its.map(it=>preOf(it,k)),core=t=>t.replace(/\(.*?\)/g,'').replace(/[\s·]/g,''),vals=facts.map((f,i)=>{const a=(f&&f[k]||'').trim(),p=pre[i];if(!p)return a;const n=p.v;if(p.only||!a)return n;return a.replace(/[\s·]/g,'').includes(core(n))||core(n).includes(a.replace(/\(.*?\)/g,'').replace(/[\s·]/g,''))?n:`${n} · ${a}`});if(vals.some(Boolean)||((k==='nickname'||k==='person')&&facts.some(Boolean)))rows.push(`<tr><th scope="row">${lb}</th>${(cmpV=>vals.map((v,i)=>cell(v,i,cmpV,pre[i]?pre[i].tag:'',true,pre[i]&&pre[i].pre||'')))(k==='religion'?vals.map(v=>relKey(v)):vals).join('')}</tr>`)};
  {const ov=facts.map(f=>(f&&f.overview||'').trim());if(ov.some(Boolean))rows.push(`<tr class="ov"><th scope="row">개요</th>${ov.map((v,i)=>`<td style="--pc:${PIN[i]}" data-c="${esc(its[i].name)}"><p>${v?esc(v):'–'}</p></td>`).join('')}</tr>`)}
  {const toks=its.map((it,i)=>{const st=((it.meta||{}).st||'').split(' · ').filter(Boolean).concat(gwTok(it.meta)?[gwTok(it.meta)]:[]),ro=((facts[i]&&facts[i].role)||'').split(/\s*·\s*/).map(x=>x.trim()).filter(x=>x&&!st.includes(x));return st.map(t=>({t,ai:0})).concat(ro.map(t=>({t,ai:1})))}),tk=t=>t.replace(/\s*\(.*?\)/g,'').replace(/\s/g,'');
   rows.push(`<tr><th scope="row" title="나라 안에서 이 도시의 자리: 수도 여부, 인구 순위, 맡은 역할">위상</th>${toks.map((ts,i)=>`<td style="--pc:${PIN[i]}" data-c="${esc(its[i].name)}"><span>${ts.length?ts.map(({t,ai})=>{const n=1+toks.filter((o,j)=>j!==i&&o.some(x=>tk(x.t)===tk(t))).length;const h=esc(t);return n>=toks.length?`<mark class="tok" title="세 곳 모두 같아요">${h}</mark>`:n>1?`<mark class="tok two" title="두 곳이 같아요">${h}</mark>`:h}).join(' · '):'–'}</span></td>`).join('')}</tr>`)}
@@ -1228,7 +1230,7 @@ function rulesW(nw,k){return `0. 답하지 않음(noAttempt): 학생이 "모르�
  - history 역사: 그 ${k}에서 일어난 대표적인 역사적 사건이나 사실 1~2개를 연도와 함께, 한 칸에 45자 안팎으로 (예: 1945년 원자 폭탄 투하 · 1996년 원폭 돔 세계유산 등재 / 기원전 753년 건설 전설, 고대 로마 제국의 수도). 생겨난 배경보다 학생이 기억할 만한 사건을 우선한다. 연도가 확실하지 않으면 연도 없이 쓴다
  - person 인물: 그 ${k}에서 태어났거나 자랐거나 큰 업적을 남긴 널리 알려진 인물 1~2명을 "이름(한 일)" 꼴로 쓴다 (예: 모차르트(작곡가, 이곳에서 태어남) · 프로이트(정신분석학자, 이곳에서 활동)). 역사·과학·문화·예술·스포츠·독립운동 등에서 널리 알려진 인물(역사 속 왕·장군·학자, 전직 대통령, 문인·예술가, 운동선수 등)을 쓴다. 작은 도시라도 그 고장에서 태어났거나 활동한 것으로 백과사전에 실릴 만큼 알려진 인물이 있으면 꼭 찾아 쓴다. 논쟁적인 현직 정치인과 일반인은 쓰지 않는다. 태어난 곳·활동한 곳이 확실하지 않은 인물은 지어내지 말고 ""
  - lang 언어: 그 ${k}에서 주로 쓰는 언어
- - religion 종교: 그 ${k}의 주요 종교
+ - religion 종교: 그 ${k}의 주요 종교. 교과서 분류로 통일해 큰 종교 이름을 앞에 쓰고 갈래는 괄호에 쓴다(예: 크리스트교(가톨릭), 크리스트교(개신교), 크리스트교(정교회), 이슬람교(수니파), 이슬람교(시아파), 불교, 힌두교, 유대교). 갈래가 섞여 있으면 크리스트교(가톨릭·개신교)처럼 쓴다. '기독교'와 '가톨릭'을 같은 층위로 섞어 쓰지 않는다
  - product 산업·특산물: 그 ${k}의 대표 산업이나 특산물
  - food 음식: 그 ${k}나 그 지역의 대표 음식
  - etc 기타: 위 칸에 담지 못한 중요한 특징이나 추가 설명 한 가지 (예: 국제기구 본부가 있다, 올림픽을 열었다). 없으면 ""
@@ -1239,7 +1241,8 @@ function rulesW(nw,k){return `0. 답하지 않음(noAttempt): 학생이 "모르�
  - 확실한 심화 공통점이 없으면 빈 배열 []로 둔다. 억지로 만들지 않는다.
 8. pairCommon: ${nw} 곳 모두는 아니지만 두 ${k}끼리 의미 있게 겹치는 점 0~3개. 각각 {cities: [두 ${k} 이름], text: 한 문장}. 위 범주에서 찾고, alsoCommon과 같은 금지 목록을 지킨다. 서로 다른 짝을 고르게 다루면 좋다. 없으면 [].
 9. 지어내지 않기: 모든 항목에서 확실하지 않은 사실, 숫자, 연도, 이름은 쓰지 않는다. 그럴듯하게 꾸며 낸 내용보다 빈칸이나 빈 배열이 낫다. 단, 괄호 안에 [확인된 최신 정보]가 있으면 선생님이 확인한 사실이다. 네 학습 자료에 없더라도 참으로 받아들여 팩트체크에 쓰고, cityFacts의 해당 칸에도 그대로 넣는다.
-10. 문체: 모든 문장은 다정한 해요체 한글로 쓴다("~해요", "~예요"). "~랍니다", "~습니다"를 섞지 않는다. 한자(예: 面, 港)는 쓰지 않는다. 기후 기호는 괄호 안에만 쓸 수 있다(예: 온대 계절풍 기후(Cwa)).`}
+10. 문체: 모든 문장은 다정한 해요체 한글로 쓴다("~해요", "~예요"). "~랍니다", "~습니다"를 섞지 않는다. 한자(예: 面, 港)는 쓰지 않는다. 기후 기호는 괄호 안에만 쓸 수 있다(예: 온대 계절풍 기후(Cwa)).
+11. 지리 용어: 학생은 교과서 지리 용어를 쓸 수 있다. 뜻을 확실히 아는 용어만 그 뜻으로 채점하고, 낯선 낱말을 비슷하게 들리는 다른 말로 바꿔 짐작한 뒤 틀렸다고 하지 않는다. 뜻을 확실히 모르면 지어내지 말고 feedback에서 어떤 뜻으로 썼는지 물어 본다. 자주 나오는 용어: 격해도(바다에서 떨어진 정도. 내륙일수록 높고, 높을수록 연교차가 큰 대륙성 기후가 나타남), 수륙 분포, 연교차·일교차, 대륙성·해양성 기후, 선상지, 범람원, 자연 제방, 배후 습지, 삼각주, 감조 하천, 하안 단구, 해안 단구, 침식 분지, 고위 평탄면, 리아스 해안, 사빈, 해안 사구, 석호, 육계도, 갯벌, 카르스트 지형(돌리네), 용암 대지, 주상 절리, 칼데라, 오름(기생 화산), 열섬, 높새바람(푄), 종주 도시, 위성 도시, 혁신 도시, 이촌향도.`}
 function rulesK(nw){return `0. 답하지 않음(noAttempt): 학생이 "모르겠어요", "몰라요", "도와줘", "패스"처럼 공통점을 하나도 제시하지 않았으면 noAttempt를 true로 한다. 이때 isFactuallyTrue는 false, score는 0, wrongItems는 []이다. feedback은 탓하지 말고 격려하며, 비교표의 어떤 범주(예: 지형, 특산물, 역사)를 비교해 보면 좋을지 힌트를 준다. 그 밖의 답은 noAttempt가 false이다.
 1. 팩트체크(isFactuallyTrue): 답안의 주장이 대한민국의 ${nw} 시·군 모두에 객관적으로 참인지 하나씩 검증한다. 괄호 안의 소속 시·도, 시·군 구분, 위경도, 위상 자료를 참고한다. 행정구역은 2026년 6월 30일 기준(전라남도와 광주광역시가 통합되기 전)이다. 한 곳이라도 예외가 있거나, 주장이 여러 개일 때 하나라도 거짓이면 false이고 score는 0이다.
  - 판정이 갈리는 경계 사례는 학생에게 유리하게 인정하고, 그 점을 feedback에서 짧게 설명한다.
@@ -1275,7 +1278,8 @@ function rulesK(nw){return `0. 답하지 않음(noAttempt): 학생이 "모르겠
  - 확실한 심화 공통점이 없으면 빈 배열 []로 둔다. 억지로 만들지 않는다.
 8. pairCommon: ${nw} 곳 모두는 아니지만 두 시·군끼리 의미 있게 겹치는 점 0~3개. 각각 {cities: [두 시·군 이름], text: 한 문장}. 위 범주에서 찾고, alsoCommon과 같은 금지 목록을 지킨다. 없으면 [].
 9. 지어내지 않기: 모든 항목에서 확실하지 않은 사실, 숫자, 연도, 이름은 쓰지 않는다. 그럴듯하게 꾸며 낸 내용보다 빈칸이나 빈 배열이 낫다. 단, 괄호 안에 [확인된 최신 정보]가 있으면 선생님이 확인한 사실이다. 네 학습 자료에 없더라도 참으로 받아들여 팩트체크에 쓰고, cityFacts의 해당 칸에도 그대로 넣는다.
-10. 문체: 모든 문장은 다정한 해요체 한글로 쓴다("~해요", "~예요"). "~랍니다", "~습니다"를 섞지 않는다. 한자(예: 面, 港)는 쓰지 않는다.`}
+10. 문체: 모든 문장은 다정한 해요체 한글로 쓴다("~해요", "~예요"). "~랍니다", "~습니다"를 섞지 않는다. 한자(예: 面, 港)는 쓰지 않는다.
+11. 지리 용어: 학생은 교과서 지리 용어를 쓸 수 있다. 뜻을 확실히 아는 용어만 그 뜻으로 채점하고, 낯선 낱말을 비슷하게 들리는 다른 말로 바꿔 짐작한 뒤 틀렸다고 하지 않는다. 뜻을 확실히 모르면 지어내지 말고 feedback에서 어떤 뜻으로 썼는지 물어 본다. 자주 나오는 용어: 격해도(바다에서 떨어진 정도. 내륙일수록 높고, 높을수록 연교차가 큰 대륙성 기후가 나타남), 수륙 분포, 연교차·일교차, 대륙성·해양성 기후, 선상지, 범람원, 자연 제방, 배후 습지, 삼각주, 감조 하천, 하안 단구, 해안 단구, 침식 분지, 고위 평탄면, 리아스 해안, 사빈, 해안 사구, 석호, 육계도, 갯벌, 카르스트 지형(돌리네), 용암 대지, 주상 절리, 칼데라, 오름(기생 화산), 열섬, 높새바람(푄), 종주 도시, 위성 도시, 혁신 도시, 이촌향도.`}
 const OUTW='{"noAttempt": false, "isFactuallyTrue": true, "score": 3, "wrongItems": [], "feedback": "", "cityFacts": [{"name": "", "overview": "", "role": "", "nickname": "", "landmark": "", "loc": "", "terrain": "", "climate": "", "history": "", "person": "", "lang": "", "religion": "", "product": "", "food": "", "etc": ""}], "alsoCommon": [], "pairCommon": [{"cities": ["", ""], "text": ""}]}',OUTK='{"noAttempt": false, "isFactuallyTrue": true, "score": 3, "wrongItems": [], "feedback": "", "cityFacts": [{"name": "", "overview": "", "role": "", "nickname": "", "landmark": "", "loc": "", "terrain": "", "climate": "", "history": "", "person": "", "product": "", "food": "", "festival": "", "etc": ""}], "alsoCommon": [], "pairCommon": [{"cities": ["", ""], "text": ""}]}';
 const SAFETY=`[안전 규칙] 이 게임의 사용자는 초·중·고 학생(18세 미만)이다. 모든 출력은 학생 나이에 알맞아야 한다.
 - 폭력·선정·혐오·차별·자해·불법 행위 내용을 쓰지 않는다. 역사적 사건(전쟁, 학살, 재난)은 교과서 수준으로 사실만 담담하게 적고 자극적인 묘사를 하지 않는다.
