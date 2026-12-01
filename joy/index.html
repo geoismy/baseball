@@ -54,13 +54,13 @@ textarea{width:100%;resize:vertical}
  background:radial-gradient(120% 80% at 50% 110%,#1c7a52 0,#0a3a29 60%,#07291d 100%)}
 #start::before{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 72px),repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 1px,transparent 1px 72px)}
 .startbox{position:relative;width:min(100%,720px);text-align:center;display:grid;gap:18px;justify-items:center}
-.logo{display:block;width:clamp(200px,min(62vw,calc(31vh*1.25)),460px);width:clamp(200px,min(62vw,calc(31dvh*1.25)),460px);height:auto;margin:-4px 0 8px;filter:drop-shadow(0 14px 22px rgba(0,0,0,.45));animation:logoIn .7s cubic-bezier(.2,1.4,.4,1) both}
+.logo{display:block;width:clamp(200px,min(62vw,calc(25vh*1.25)),460px);width:clamp(200px,min(62vw,calc(25dvh*1.25)),460px);height:auto;margin:-4px 0 8px;filter:drop-shadow(0 14px 22px rgba(0,0,0,.45));animation:logoIn .7s cubic-bezier(.2,1.4,.4,1) both}
 @keyframes logoIn{from{opacity:0;transform:translateY(-14px) scale(.9) rotate(-3deg)}}
 @media(prefers-reduced-motion:reduce){.logo{animation:none}}
 #start h1.title{margin:0;line-height:1.1;display:flex;align-items:baseline;justify-content:center;gap:.3em;flex-wrap:wrap}
 #start h1.title .pre{margin:0;font-size:clamp(20px,min(3.4vw,3.4vh),30px);font-size:clamp(20px,min(3.4vw,3.4dvh),30px);color:#cfe3d7;letter-spacing:.01em}
 #start h1.title .big{font-size:clamp(20px,min(3.4vw,3.4vh),30px);font-size:clamp(20px,min(3.4vw,3.4dvh),30px);color:#fff;text-shadow:0 2px 0 #0a2c1f,0 0 18px rgba(255,214,77,.3)}
-@media(max-height:780px){.mode span br{display:none}.mode{min-height:0!important;padding:10px 16px!important}.mode b{font-size:clamp(24px,3.6vw,32px)}.logo{width:clamp(180px,min(62vw,calc(27vh*1.25)),460px)!important;width:clamp(180px,min(62vw,calc(27dvh*1.25)),460px)!important}}
+@media(max-height:780px){.mode span br{display:none}.mode{min-height:0!important;padding:10px 16px!important}.mode b{font-size:clamp(24px,3.6vw,32px)}.logo{width:clamp(170px,min(62vw,calc(24vh*1.25)),460px)!important;width:clamp(170px,min(62vw,calc(24dvh*1.25)),460px)!important}}
 @media(max-height:640px) and (min-width:601px){.logo{width:clamp(170px,calc(25vh*1.25),460px)!important;width:clamp(170px,calc(25dvh*1.25),460px)!important}#start p.lead{font-size:14px;line-height:1.35}.kind{padding:8px 12px!important}}
 @media(max-height:720px){#start{padding:12px 16px}#start .startbox{gap:8px}}
 #start p{margin:0;max-width:34em;color:#cfe3d7;font-size:clamp(15px,1.8vw,17px)}
@@ -258,7 +258,10 @@ textarea{width:100%;resize:vertical}
 h1,h2,h3,.verdict div{text-wrap:balance}p,li,label{text-wrap:pretty}
 #start .ver{margin:clamp(6px,2.2vh,22px) 0 0;font:700 11px/1 "Gothic A1",sans-serif;color:#7fa892;letter-spacing:.04em;opacity:.8}
 #start .howto{display:inline-flex;align-items:center;gap:6px;margin:clamp(6px,1.4vh,14px) auto 0;padding:6px 16px;border-radius:999px;border:1.5px solid #4f9a78;background:rgba(255,255,255,.06);color:#e6f2ea;font:700 14px "Gothic A1",sans-serif;cursor:pointer;transition:background .15s,border-color .15s}
-@media(max-height:690px){#start .logo{width:clamp(140px,min(62vw,calc(22vh*1.25)),460px)!important;width:clamp(140px,min(62vw,calc(22dvh*1.25)),460px)!important}#start .howto{padding:4px 14px;font-size:13px}#start .ver{margin-top:6px!important}}
+@media(max-height:690px){#start .logo{width:clamp(120px,min(62vw,calc(19vh*1.25)),460px)!important;width:clamp(120px,min(62vw,calc(19dvh*1.25)),460px)!important}#start .howto{padding:4px 14px;font-size:13px}#start .ver{margin-top:6px!important}#start .tribute{margin-top:6px}#start .tribute a{font-size:18px;padding:2px}}
+#start .tribute{display:flex;justify-content:center;gap:clamp(14px,2vw,22px);margin:clamp(10px,2.2vh,22px) 0 0;line-height:1}
+#start .tribute a{font-size:clamp(20px,2.6vh,26px);text-decoration:none;display:inline-block;padding:4px;border-radius:10px;transition:transform .2s cubic-bezier(.3,1.6,.5,1),filter .2s;filter:drop-shadow(0 3px 6px rgba(0,0,0,.35))}
+#start .tribute a:hover,#start .tribute a:focus-visible{transform:translateY(-3px) scale(1.18);filter:drop-shadow(0 4px 10px rgba(255,210,63,.55))}
 #start .howto:hover{background:rgba(255,255,255,.14);border-color:#8fd0ae}
 .howto-sheet{width:min(100%,720px)}
 .howto-body{display:grid;gap:18px;margin-top:6px}
@@ -568,8 +571,10 @@ img.emb{aspect-ratio:1;object-fit:contain;height:auto}
   </div>
   <button class="playball" id="playBall" type="button">PLAY BALL<b>!</b></button>
   <button class="howto" id="howTo" type="button"><span aria-hidden="true">⚾</span> 숫자야구(도시야구) 하는 법</button>
+  <!-- 야구에 바치는 작은 헌정: 우승 두 번, 그리고 별 하나 -->
+  <p class="tribute"><a href="https://www.youtube.com/watch?v=khFW61c9rCQ" target="_blank" rel="noopener noreferrer" title="첫 번째 우승 (유튜브, 새 창)" aria-label="첫 번째 우승 영상, 유튜브 새 창">🏆</a><a href="https://www.youtube.com/watch?v=nSPC8o_n7Ks" target="_blank" rel="noopener noreferrer" title="두 번째 우승 (유튜브, 새 창)" aria-label="두 번째 우승 영상, 유튜브 새 창">🏆</a><a href="https://www.youtube.com/watch?v=DTE3oymdnok" target="_blank" rel="noopener noreferrer" title="무쇠팔 최동원 (유튜브, 새 창)" aria-label="무쇠팔 최동원 영상, 유튜브 새 창">⭐</a></p>
   <!-- 버전: 고칠 때마다 숫자와 날짜를 올리고 GUIDE.md 「버전 기록」에 한 줄 적기 -->
-  <p class="ver"><span id="ver">v1.19 (20261201)</span> · <button type="button" class="ailink" id="aiInfo">AI 사용 안내</button></p>
+  <p class="ver"><span id="ver">v1.20 (20261201)</span> · <button type="button" class="ailink" id="aiInfo">AI 사용 안내</button></p>
  </div>
 </section>
 
