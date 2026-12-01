@@ -13,3 +13,6 @@ worker/.wrangler/
 .DS_Store
 Thumbs.db
 *.log
+
+# 배포 때 joy 폴더를 복사해 만드는 폴더
+worker/public/
