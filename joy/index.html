@@ -569,7 +569,7 @@ img.emb{aspect-ratio:1;object-fit:contain;height:auto}
   <button class="playball" id="playBall" type="button">PLAY BALL<b>!</b></button>
   <button class="howto" id="howTo" type="button"><span aria-hidden="true">⚾</span> 숫자야구(도시야구) 하는 법</button>
   <!-- 버전: 고칠 때마다 숫자와 날짜를 올리고 GUIDE.md 「버전 기록」에 한 줄 적기 -->
-  <p class="ver"><span id="ver">v1.18 (20261201)</span> · <button type="button" class="ailink" id="aiInfo">AI 사용 안내</button></p>
+  <p class="ver"><span id="ver">v1.19 (20261201)</span> · <button type="button" class="ailink" id="aiInfo">AI 사용 안내</button></p>
  </div>
 </section>
 
@@ -1104,7 +1104,7 @@ function homerun(){
  if(!reduced)m.querySelector('h2').animate([{transform:'scale(.3)',opacity:0},{transform:'scale(1.1)',opacity:1,offset:.6},{transform:'scale(1)'}],{duration:700,easing:'ease-out'});
  m.addEventListener('click',e=>{const x=e.target.closest('[data-x]');if(!x)return;closeModal();
   if(x.dataset.x==='go'){renderAll();setTimeout(()=>$('#answer')?.focus(),50)}
-  else if(x.dataset.x==='again'){if(D)newDuel();else startGame()}
+  else if(x.dataset.x==='again'){if(D)rematch();else startGame()}
   else goHome()});
 }
 
@@ -1156,7 +1156,7 @@ main.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b||!S.g||S.g.phase==='play')return;
  if(b.id==='retry'){S.g.view='input';renderMain();setTimeout(()=>{const t=$('#answer');if(t){t.focus();t.select()}},30);return}
  if(b.id==='bonusHome'){goHome();return}
- if(b.id==='bonusAgain'){if(S.duel)newDuel();else startGame();return}
+ if(b.id==='bonusAgain'){if(S.duel)rematch();else startGame();return}
  if(b.id==='submitAns'||b.id==='helpAns'){
   const help=b.id==='helpAns',ans=help?'도와줘':($('#answer')?.value||'').replace(/\s+/g,' ').trim();
   if(!ans){toast("생각한 공통점을 적거나, 잘 모르겠다면 '도와줘'를 클릭하세요.",3200);return}
@@ -1365,10 +1365,12 @@ function roundSummary(){
  if(D){
   const w=D.teams[D.winner];
   const m=modal(`<div class="winrow">${emblem(w,1)}<h2 class="disp"><span style="color:${w.c}">${esc(w.n)}</span><br>승리!</h2></div><p>${halfLabel(D.wHalf)} 1 : 0${g.best&&g.best.score===3?'<br>공통점 찾기도 성공!':''}</p><div class="acts"><button class="btn ghost" data-x="stop">처음으로</button><button class="btn clay" data-x="again" autofocus>다시 대결</button></div>`);
-  m.addEventListener('click',e=>{const x=e.target.closest('[data-x]');if(!x)return;closeModal();if(x.dataset.x==='again')newDuel();else goHome()});return}
+  m.addEventListener('click',e=>{const x=e.target.closest('[data-x]');if(!x)return;closeModal();if(x.dataset.x==='again')rematch();else goHome()});return}
  const m=modal(`<h2 class="disp">${g.pitches}구 만에 홈런!</h2>${g.best&&g.best.score===3?'<p>공통점 찾기도 성공!</p>':''}<div class="acts"><button class="btn ghost" data-x="stop">그만하기</button><button class="btn clay" data-x="again" autofocus>한 판 더</button></div>`);
  m.addEventListener('click',e=>{const x=e.target.closest('[data-x]');if(!x)return;closeModal();if(x.dataset.x==='again')startGame();else goHome()});
 }
+/* 다시 대결: 구단 고르기부터 (지난 구단이 미리 골라져 있어요) */
+function rematch(){goHome();openDuelSetup()}
 function newDuel(){
  const D=S.duel;D.half=0;D.winner=null;D.wHalf=null;
  startGame();
