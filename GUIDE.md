@@ -55,6 +55,8 @@ AI 심판은 **Anthropic Claude Haiku 5.5**를 써요. Gemini API는 약관상 1
 
 서버는 `https://geois.my`에서 오는 요청만 받아요(`wrangler.toml`의 `ALLOWED_ORIGINS`). 다른 주소(GitHub Pages 등)에도 올리면 그 주소를 쉼표로 더하고 다시 `npx wrangler deploy` 하세요.
 
+**게임 주소:** `https://joy-baseball.geoismyfault.workers.dev/` — 같은 워커가 `joy/` 폴더를 웹페이지로도 보여 줘요(`wrangler.toml`의 `[assets]`). 나중에 Cloudflare에서 `geois.my/baseball*` 경로(Route)를 이 워커에 연결하면 `geois.my/baseball/`로도 열려요(워커가 `/baseball` 접두어를 알아서 처리해요).
+
 **현재 운영 주소:** `https://joy-baseball.geoismyfault.workers.dev/api/judge` (상태 확인: 같은 주소 뒤에 `/health`). Cloudflare 워커 `joy-baseball`이 이 저장소의 `worker/` 폴더와 연결돼 있어서, GitHub에 올리면 자동으로 다시 배포돼요. API 키는 워커의 Secret(`ANTHROPIC_API_KEY`)으로만 저장돼 있어요.
 
 ### 비용과 한도

@@ -7,7 +7,7 @@
 - **혼자하기 / 대결하기**: 대결은 10개 패러디 구단 중에서 골라 9회말 연장전처럼 번갈아 공격
 - **한 걸음 더: 도시탐색**: AI 심판의 판정·해설과 세 도시 비교표(위상, 별명, 역사, 인구, 기후 등)
 
-실제 서비스: <https://geois.my/joy/>
+실제 서비스: <https://joy-baseball.geoismyfault.workers.dev/> (Cloudflare Worker `joy-baseball`이 게임 화면과 AI 심판을 함께 제공)
 
 ## 폴더 구조
 
