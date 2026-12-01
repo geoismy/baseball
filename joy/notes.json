@@ -1,0 +1,12 @@
+{
+ "_설명": "선생님이 확인한 최신 정보. AI가 모를 수 있는 새 사실을 넣어요. 키는 카드 이름(한국: 김천시, 서울 / 세계: 파리). 범주: nickname, landmark, history, product, food, festival, etc",
+ "kr": {
+  "김천시": {
+   "festival": "김천김밥축제(2024년 시작)"
+  },
+  "구미시": {
+   "festival": "구미라면축제"
+  }
+ },
+ "world": {}
+}

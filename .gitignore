@@ -1,0 +1,15 @@
+# 비밀값: 절대 올리지 않기
+.env
+.env.*
+.dev.vars
+*.pem
+
+# Cloudflare / Node
+node_modules/
+.wrangler/
+worker/.wrangler/
+
+# 기타
+.DS_Store
+Thumbs.db
+*.log
