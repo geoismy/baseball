@@ -7,7 +7,7 @@
 export const DEFAULTS = {
   MODEL: 'claude-haiku-5-5',          // Anthropic Claude 모델 ID
   ALLOWED_ORIGINS: 'https://geois.my',   // 쉼표로 구분해 여러 개 가능
-  RPM_PER_IP: 40,                // IP 하나당 1분에 허용하는 채점 수 (교실 30명이 학교 IP 하나를 공유하는 경우 고려)
+  RPM_PER_IP: 80,                // IP 하나당 1분에 허용하는 요청 수 (교실 30명이 학교 IP 하나를 공유 + 채점·비교표 두 요청)
   MAX_TRIES_PER_PUZZLE: 3,       // 한 판(같은 세 도시 + 같은 학생 세션)당 채점 횟수
   MONTHLY_CALL_LIMIT: 3000,      // 월 LLM 호출 상한(약 6천 원). 넘으면 503 + 프롬프트 복사 모드로 안내
   MAX_CONCURRENT: 4,             // 인스턴스당 동시 LLM 호출 수 (나머지는 대기열에서 차례를 기다림)
@@ -31,11 +31,12 @@ export function validate(body) {
   const items = body.items.map(it => ({ name: clean(it?.name, 24), sub: clean(it?.sub, 420) }));
   if (items.some(it => !it.name)) return { error: '항목 이름이 비어 있습니다.' };
   if (new Set(items.map(i => i.name)).size !== items.length) return { error: '항목은 서로 달라야 합니다.' };
-  const answer = clean(body.answer, 200);
-  if (answer.length < 1) return { error: '답안이 비어 있습니다.' };
+  const part = body.part === 'judge' || body.part === 'facts' ? body.part : 'all';   // all: 예전 방식(한 번에), judge: 채점만, facts: 비교표만
+  const answer = part === 'facts' ? '' : clean(body.answer, 200);
+  if (part !== 'facts' && answer.length < 1) return { error: '답안이 비어 있습니다.' };
   const session = clean(body.session, 40).replace(/[^a-zA-Z0-9_-]/g, '') || 'anon';
   const game = body.game === 'kr' ? 'kr' : 'world';
-  return { kind, game, items, answer, session };
+  return { kind, game, items, answer, session, part };
 }
 
 /* ───────── 프롬프트 (프론트엔드 프롬프트 복사 모드와 같은 규칙) ───────── */
@@ -121,6 +122,24 @@ export function userPrompt({ kind, items, answer }) {
   const list = items.map((it, i) => `${i + 1}. ${it.name}${it.sub ? ` (${it.sub})` : ''}`).join('\n');
   return `[${items.length === 4 ? '네' : '세'} ${kind}]\n${list}\n\n[학생 답안]\n<<<${answer}>>>`;
 }
+/* 빠른 응답을 위해 채점(judge)과 비교표(facts)를 두 요청으로 나눠 동시에 보낸다 */
+function splitRules(p) {
+  const lines = p.split('\n'), intro = lines[0], sec = {}; let cur = null;
+  for (const l of lines.slice(1)) { const m = l.match(/^(\d+)\. /); if (m) cur = +m[1]; if (cur != null) (sec[cur] = sec[cur] || []).push(l); }
+  return { intro, sec };
+}
+export function judgePrompt(kind, n = 3, game = 'world') {
+  const { intro, sec } = splitRules(systemPrompt(kind, n, game));
+  const cats = game === 'kr' ? '위상·별명·랜드마크·위치·지형·기후·역사·인물·산업·특산물·음식·축제' : '위상·별명·랜드마크·위치·지형·기후·역사·인물·언어·종교·산업·음식·축제';
+  return [intro, ...Object.keys(sec).sort((a, b) => a - b).map(k => +k === 6 ? `6. 범주: 비교표(cityFacts)는 따로 만든다. 이번에는 cityFacts를 쓰지 않는다. 아래 alsoCommon·pairCommon은 ${cats} 같은 범주에서 찾는다.` : sec[k].join('\n'))].join('\n');
+}
+export function factsPrompt(kind, n = 3, game = 'world') {
+  const { sec } = splitRules(systemPrompt(kind, n, game)), nw = n === 4 ? '네' : '세';
+  const intro = game === 'kr'
+    ? `너는 초·중·고 학생용 지리·역사 추리 게임 「도시야구」(한국 시·군 편)의 해설 도우미다. 아래 대한민국의 ${nw} 시·군을 학생이 나란히 비교할 수 있도록 비교표 자료(cityFacts)를 만든다. 학생 답안을 채점하지 않는다.`
+    : `너는 초·중·고 학생용 지리·역사 추리 게임 「도시야구」의 해설 도우미다. 아래 ${nw} ${kind}를 학생이 나란히 비교할 수 있도록 비교표 자료(cityFacts)를 만든다. 학생 답안을 채점하지 않는다.`;
+  return [intro, ...[6, 9, 10].filter(k => sec[k]).map(k => sec[k].join('\n'))].join('\n');
+}
 /* 학생(미성년자) 대상 서비스용 안전 규칙: 모든 채점 지시문 맨 앞에 붙는다 */
 export const SAFETY = `[안전 규칙] 이 게임의 사용자는 초·중·고 학생(18세 미만)이다. 모든 출력은 학생 나이에 알맞아야 한다.
 - 폭력·선정·혐오·차별·자해·불법 행위 내용을 쓰지 않는다. 역사적 사건(전쟁, 학살, 재난)은 교과서 수준으로 사실만 담담하게 적고 자극적인 묘사를 하지 않는다.
@@ -155,6 +174,9 @@ function toJsonSchema(n) {
   return o;
 }
 export const VERDICT_TOOL = { name: 'submit_verdict', description: '학생 답안의 채점 결과와 도시 비교 자료를 제출한다.', input_schema: toJsonSchema(RESPONSE_SCHEMA) };
+const without = (sc, key) => ({ ...sc, properties: Object.fromEntries(Object.entries(sc.properties).filter(([k]) => k !== key)), required: sc.required.filter(k => k !== key), propertyOrdering: sc.propertyOrdering.filter(k => k !== key) });
+export const JUDGE_TOOL = { name: 'submit_verdict', description: '학생 답안의 채점 결과를 제출한다.', input_schema: toJsonSchema(without(RESPONSE_SCHEMA, 'cityFacts')) };
+export const FACTS_TOOL = { name: 'submit_facts', description: '도시 비교표 자료를 제출한다.', input_schema: toJsonSchema({ type: 'OBJECT', properties: { cityFacts: RESPONSE_SCHEMA.properties.cityFacts }, required: ['cityFacts'] }) };
 
 // 지도만 봐도 아는 '당연한 공통점'은 걸러 낸다
 const TRIVIAL = /(북|남)반구에\s*(있|속|위치)|(북|남)위\s*약?\s*\d+\s*도?에서\s*\d+\s*도?\s*사이|월보다\s*\d+\s*월|평균\s*기온이\s*더\s*(높|낮)|사람이\s*(많이\s*)?(살|사)|교통의\s*중심/;
@@ -211,13 +233,19 @@ async function withSlot(max, fn) {
 /* ───────── Claude 호출 + 지수 백오프 ───────── */
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 export async function callClaude(cfg, req, fetchImpl = fetch) {
+  const part = req.part || 'all', n = req.items.length;
+  const tool = part === 'judge' ? JUDGE_TOOL : part === 'facts' ? FACTS_TOOL : VERDICT_TOOL;
+  const sys = part === 'judge' ? judgePrompt(req.kind, n, req.game) : part === 'facts' ? factsPrompt(req.kind, n, req.game) : systemPrompt(req.kind, n, req.game);
+  const user = part === 'facts'
+    ? `[${n === 4 ? '네' : '세'} ${req.kind}]\n${req.items.map((it, i) => `${i + 1}. ${it.name}${it.sub ? ` (${it.sub})` : ''}`).join('\n')}\n\n비교표 자료는 반드시 submit_facts 도구 한 번으로 제출한다.`
+    : userPrompt(req) + '\n\n채점 결과는 반드시 submit_verdict 도구 한 번으로 제출한다.';
   const body = JSON.stringify({
     model: cfg.MODEL,
-    max_tokens: 12000,             // 생각(adaptive thinking) + 채점 결과
-    output_config: { effort: cfg.EFFORT || 'medium' },   // 생각 깊이: low·medium·high (높을수록 정확하지만 느리고 비쌈)
-    system: [{ type: 'text', text: SAFETY }, { type: 'text', text: systemPrompt(req.kind, req.items.length, req.game), cache_control: { type: 'ephemeral' } }],
-    messages: [{ role: 'user', content: userPrompt(req) + '\n\n채점 결과는 반드시 submit_verdict 도구 한 번으로 제출한다.' }],
-    tools: [VERDICT_TOOL],
+    max_tokens: part === 'judge' ? 6000 : 12000,             // 생각(adaptive thinking) + 결과
+    output_config: { effort: (part === 'facts' ? cfg.FACTS_EFFORT : null) || cfg.EFFORT || 'medium' },   // 생각 깊이: low·medium·high (높을수록 정확하지만 느리고 비쌈)
+    system: [{ type: 'text', text: SAFETY }, { type: 'text', text: sys, cache_control: { type: 'ephemeral' } }],
+    messages: [{ role: 'user', content: user }],
+    tools: [tool],
     tool_choice: { type: 'auto' },   // 강제 도구 호출은 생각을 건너뛰고(Haiku 5.5) 최신 모델에서는 오류가 나서 auto + 지시로 유도
   });
   const started = Date.now();
@@ -228,10 +256,11 @@ export async function callClaude(cfg, req, fetchImpl = fetch) {
     } catch (e) { res = null; }
     if (res && res.ok) {
       const data = await res.json();
-      const tool = (data?.content || []).find(b => b.type === 'tool_use' && b.name === VERDICT_TOOL.name);
-      if (tool && tool.input) return normalizeVerdict(tool.input);
-      const text = (data?.content || []).map(b => b.text || '').join('');
-      return normalizeVerdict(text);
+      const used = (data?.content || []).find(b => b.type === 'tool_use' && b.name === tool.name);
+      const v = normalizeVerdict(used && used.input ? used.input : (data?.content || []).map(b => b.text || '').join(''));
+      if (part === 'facts') return { cityFacts: v.cityFacts };
+      if (part === 'judge') { const { cityFacts, ...rest } = v; return rest; }
+      return v;
     }
     const status = res ? res.status : 0;
     // 429(요청 많음)·529(과부하)·5xx만 다시 시도
@@ -276,8 +305,9 @@ export async function handle(request, env = {}, opts = {}) {
   if (req.error) return json({ error: req.error }, 400, H);
 
   // 1) 같은 문제 + 같은 답안은 캐시에서 바로 (호출·횟수 차감 없음)
+  // 비교표(facts)는 답안과 상관없으니 세 도시만으로 캐시 → 다른 학생·다시 제출 때도 그대로 씀
   const norm = req.answer.toLowerCase().replace(/[\s.,!?~'"]/g, '');
-  const cacheKey = `c:${await sha(['v15', req.game, cfg.MODEL, req.kind, ...req.items.map(i => i.name), norm].join('|'))}`;
+  const cacheKey = `c:${await sha(['v16', req.part, req.game, cfg.MODEL, req.kind, ...req.items.map(i => i.name), req.part === 'facts' ? '' : norm].join('|'))}`;
   const hit = await store.get(cacheKey);
   if (hit) return json({ ...JSON.parse(hit), cached: true }, 200, H);
 
@@ -287,7 +317,7 @@ export async function handle(request, env = {}, opts = {}) {
   if (await peek(store, `ip:${ip}:${minute}`) >= cfg.RPM_PER_IP) return json({ error: '잠시 후 다시 시도해 주세요.', code: 'rate' }, 429, { ...H, 'retry-after': String(60 - Math.floor(Date.now() / 1000) % 60) });
 
   // 3) 한 판당 최대 재도전 횟수
-  const puzzle = await sha(req.session + '|' + req.items.map(i => i.name).join('|'));
+  const puzzle = (req.part === 'facts' ? 'f' : '') + await sha(req.session + '|' + req.items.map(i => i.name).join('|'));
   if (await peek(store, `t:${puzzle}`) >= cfg.MAX_TRIES_PER_PUZZLE) return json({ error: `한 문제당 채점은 ${cfg.MAX_TRIES_PER_PUZZLE}번까지예요.`, code: 'tries' }, 429, H);
 
   // 4) 월 예산 상한

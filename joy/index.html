@@ -460,6 +460,9 @@ h1,h2,h3,.verdict div{text-wrap:balance}p,li,label{text-wrap:pretty}
 .verdictcard .aicheck>div{flex:1;min-width:0}
 .verdictcard .aicheck b,.verdictcard .aicheck span:not(.ic){display:block}
 .verdictcard .aicheck b{color:#9a6500;font-weight:800;margin-bottom:2px}
+.factsnote{display:flex;align-items:center;gap:10px;margin:8px 0 10px;padding:10px 14px;border-radius:12px;background:#eef6f1;color:#2b6b50;font-weight:700;font-size:14px;word-break:keep-all}
+.factsnote .spinner{width:18px;height:18px;flex:none;border-width:2.5px}
+.factsnote.err{background:#fff3f0;color:#a2412c}
 .cmp tr.ov td{vertical-align:top}
 .cmp tr.ov td p{margin:0;font:inherit;line-height:1.65;text-align:left;word-break:keep-all;text-wrap:pretty;color:var(--ink)}
 .cmp tr.ov th{vertical-align:top}
@@ -574,7 +577,7 @@ img.emb{aspect-ratio:1;object-fit:contain;height:auto}
   <!-- 야구에 바치는 작은 헌정: 우승 두 번, 그리고 별 하나 -->
   <p class="tribute"><a href="https://www.youtube.com/watch?v=khFW61c9rCQ" target="_blank" rel="noopener noreferrer" aria-label="유튜브 영상">🏆</a><a href="https://www.youtube.com/watch?v=nSPC8o_n7Ks" target="_blank" rel="noopener noreferrer" aria-label="유튜브 영상">🏆</a><a href="https://www.youtube.com/watch?v=DTE3oymdnok" target="_blank" rel="noopener noreferrer" aria-label="유튜브 영상">⭐</a></p>
   <!-- 버전: 고칠 때마다 숫자와 날짜를 올리고 GUIDE.md 「버전 기록」에 한 줄 적기 -->
-  <p class="ver"><span id="ver">v1.22 (20261201)</span> · <button type="button" class="ailink" id="aiInfo">AI 사용 안내</button></p>
+  <p class="ver"><span id="ver">v1.23 (20261201)</span> · <button type="button" class="ailink" id="aiInfo">AI 사용 안내</button></p>
  </div>
 </section>
 
@@ -1144,7 +1147,7 @@ function verdictHtml(r){
  CT.slice(0,4).forEach(catRow);
  if(its.some(it=>it.meta&&it.meta.pop)){const vals=its.map(it=>popTxt(it.meta));rows.push(`<tr><th scope="row">인구</th>${vals.map((v,i)=>cell(v,i,vals,popSub(its[i].meta)?`<small class="src">${esc(popSub(its[i].meta))}</small>`:'',false)).join('')}</tr>`)}
  CT.slice(4).forEach(catRow);
- const table=`<section class="more"><h4>+ 세 ${g.mode==='kr'?'시·군':'도시'} 비교하기</h4><p class="hint">지리의 여러 범주로 나란히 봐요. <span class="samekey">노란색</span>은 세 곳 모두, <span class="samekey two">연두색</span>은 두 곳이 같은 점이에요.</p>
+ const table=`<section class="more cmpsec"><h4>+ 세 ${g.mode==='kr'?'시·군':'도시'} 비교하기</h4><p class="hint">지리의 여러 범주로 나란히 봐요. <span class="samekey">노란색</span>은 세 곳 모두, <span class="samekey two">연두색</span>은 두 곳이 같은 점이에요.</p>${r.factsWait&&!r.cityFacts?.length?`<p class="factsnote" role="status"><span class="spinner" aria-hidden="true"></span>개요·별명·역사·인물 같은 도시 정보를 정리하고 있어요. 조금만 기다려 주세요.</p>`:!r.cityFacts?.length&&g.factsErr?`<p class="factsnote err" role="status">도시 정보를 불러오지 못했어요. <button class="btn sm ghost" id="factsRetry" type="button">다시 불러오기</button></p>`:''}
   <table class="cmp"><thead><tr><th></th>${its.map((it,i)=>{const m=it.meta||{};return `<th style="--pc:${PIN[i]}"><b class="no">${i+1}</b><span class="cnm">${esc(it.name)}</span><small>${esc(m.c||it.sub||'')}${g.mode==='kr'&&!isMetro(m)?' · '+esc(m.ty):''}${coordTxt(m)?'<br>'+coordTxt(m):''}</small></th>`}).join('')}</tr></thead>
   <tbody>${rows.join('')}</tbody></table>${rows.join('').includes('class="nat"')?'<p class="foot">* 도시만의 특징이 아니라 나라 전체에 해당해요</p>':''}${popFoot(its)?`<p class="foot">${esc(popFoot(its))}</p>`:''}${its.some(it=>gwTok(it.meta))?'<p class="foot">세계 도시: 금융·법률·회계·광고 같은 고급 서비스 기업이 얼마나 촘촘히 연결돼 있는지로 매긴 GaWC(세계화와 세계 도시 연구 네트워크) 2026년 분류에서 알파 등급(알파++ › 알파+ › 알파 › 알파−)에 든 도시예요.</p>':''}</section>`;
  return `<div class="verdictcard ${cls}" role="status">
@@ -1159,6 +1162,7 @@ function verdictHtml(r){
 main.addEventListener('input',e=>{if(e.target.id==='answer')S.g.draft=e.target.value});
 main.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b||!S.g||S.g.phase==='play')return;
+ if(b.id==='factsRetry'){const g=S.g;if(!g.factsP){g.results.forEach(x=>{if(!x.cityFacts.length)x.factsWait=true});loadFacts(g,{kind:g.kind,game:g.mode,items:g.secret.map(id=>({name:g.byId[id].name,sub:subFull(g.byId[id])})),session:sessionId()});refreshFacts()}return}
  if(b.id==='retry'){S.g.view='input';renderMain();setTimeout(()=>{const t=$('#answer');if(t){t.focus();t.select()}},30);return}
  if(b.id==='bonusHome'){goHome();return}
  if(b.id==='bonusAgain'){if(S.duel)rematch();else startGame();return}
@@ -1324,24 +1328,46 @@ async function runJudge(ans,mode){
   }catch(e){if(e&&e.code)throw e;const out=await S.sample(prompt,{modelTier:'quick'});r=normalize(out.text)}
  }else{
   if(!S.cfg.api)throw Object.assign(new Error('서버 주소 없음'),{code:'no_api'});
-  const body=JSON.stringify({kind:g.kind,game:g.mode,items:g.secret.map(id=>({name:g.byId[id].name,sub:subFull(g.byId[id])})),answer:ans,session:sessionId()});
-  let res,j={};
-  for(let a=0;a<3;a++){
-   try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),45000);try{res=await fetch(S.cfg.api,{method:'POST',headers:{'content-type':'application/json'},body,signal:ac.signal})}finally{clearTimeout(tm)}}catch(e){if(a===2)throw Object.assign(new Error('서버에 연결할 수 없어요'),{code:'no_api'});await new Promise(z=>setTimeout(z,600*2**a));continue}
-   if(res.ok)break;
-   j={};try{j=await res.clone().json()}catch(e){}
-   if(j.fallback||j.code==='tries'||(res.status<500&&res.status!==429)||a===2)break;
-   await new Promise(z=>setTimeout(z,(+res.headers.get('retry-after')||0)*1000||800*2**a));
-  }
-  if(!res.ok){
-   if(j.fallback==='copy')throw Object.assign(new Error(j.error||'AI 채점을 쓸 수 없어요'),{code:'no_api'});
-   if(j.code==='tries')throw Object.assign(new Error(j.error),{code:'tries'});
-   if(res.status===429||res.status===503)throw Object.assign(new Error(j.error||'요청이 많아요'),{code:'rate_limited'});
-   throw new Error(j.error||('서버 오류 '+res.status));
-  }
-  r=normalize(await res.json());
+  /* 빠르게: 채점(judge)과 비교표(facts)를 동시에 보내고, 채점이 오면 먼저 보여 준다. 비교표는 한 판에 한 번만 받아 다시 제출할 때도 그대로 쓴다 */
+  const base={kind:g.kind,game:g.mode,items:g.secret.map(id=>({name:g.byId[id].name,sub:subFull(g.byId[id])})),session:sessionId()};
+  if(!g.facts&&!g.factsP)loadFacts(g,base);
+  r=normalize(await apiPost(JSON.stringify({...base,answer:ans,part:'judge'})));
+  if(r.cityFacts.length){if(!g.facts)g.facts=r.cityFacts}   // 예전 서버(한 번에 다 주는)와도 호환
+  else if(g.facts)r.cityFacts=g.facts;
+  else r.factsWait=true;
  }
  S.cache.set(key,r);return r;
+}
+async function apiPost(body){
+ let res,j={};
+ for(let a=0;a<3;a++){
+  try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),45000);try{res=await fetch(S.cfg.api,{method:'POST',headers:{'content-type':'application/json'},body,signal:ac.signal})}finally{clearTimeout(tm)}}catch(e){if(a===2)throw Object.assign(new Error('서버에 연결할 수 없어요'),{code:'no_api'});await new Promise(z=>setTimeout(z,600*2**a));continue}
+  if(res.ok)break;
+  j={};try{j=await res.clone().json()}catch(e){}
+  if(j.fallback||j.code==='tries'||(res.status<500&&res.status!==429)||a===2)break;
+  await new Promise(z=>setTimeout(z,(+res.headers.get('retry-after')||0)*1000||800*2**a));
+ }
+ if(!res.ok){
+  if(j.fallback==='copy')throw Object.assign(new Error(j.error||'AI 채점을 쓸 수 없어요'),{code:'no_api'});
+  if(j.code==='tries')throw Object.assign(new Error(j.error),{code:'tries'});
+  if(res.status===429||res.status===503)throw Object.assign(new Error(j.error||'요청이 많아요'),{code:'rate_limited'});
+  throw new Error(j.error||('서버 오류 '+res.status));
+ }
+ return res.json();
+}
+function loadFacts(g,base){
+ g.factsErr=false;
+ g.factsP=apiPost(JSON.stringify({...base,part:'facts'})).then(j=>{const cf=normalize(j).cityFacts;if(!cf.length)throw new Error('empty');g.facts=cf;return cf})
+  .catch(e=>{g.factsErr=true;throw e}).finally(()=>{g.factsP=null;
+   if(S.g!==g)return;
+   g.results.forEach(x=>{if(x.factsWait){x.factsWait=false;if(g.facts&&!x.cityFacts.length)x.cityFacts=g.facts}});
+   refreshFacts()});
+ g.factsP.catch(()=>{});
+}
+function refreshFacts(){
+ const g=S.g,r=g&&g.results[0];if(!r||g.view!=='result')return;
+ const old=document.querySelector('.verdictcard .cmpsec');if(!old)return;
+ const tmp=document.createElement('div');tmp.innerHTML=verdictHtml(r);const nu=tmp.querySelector('.cmpsec');if(nu)old.replaceWith(nu);
 }
 function sessionId(){let s=store.get('sid','');if(!s){s=Math.random().toString(36).slice(2,12);store.set('sid',s)}return s}
 function openCopyJudge(ans){
