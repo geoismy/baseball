@@ -574,7 +574,7 @@ img.emb{aspect-ratio:1;object-fit:contain;height:auto}
   <!-- 야구에 바치는 작은 헌정: 우승 두 번, 그리고 별 하나 -->
   <p class="tribute"><a href="https://www.youtube.com/watch?v=khFW61c9rCQ" target="_blank" rel="noopener noreferrer" aria-label="유튜브 영상">🏆</a><a href="https://www.youtube.com/watch?v=nSPC8o_n7Ks" target="_blank" rel="noopener noreferrer" aria-label="유튜브 영상">🏆</a><a href="https://www.youtube.com/watch?v=DTE3oymdnok" target="_blank" rel="noopener noreferrer" aria-label="유튜브 영상">⭐</a></p>
   <!-- 버전: 고칠 때마다 숫자와 날짜를 올리고 GUIDE.md 「버전 기록」에 한 줄 적기 -->
-  <p class="ver"><span id="ver">v1.21 (20261201)</span> · <button type="button" class="ailink" id="aiInfo">AI 사용 안내</button></p>
+  <p class="ver"><span id="ver">v1.22 (20261201)</span> · <button type="button" class="ailink" id="aiInfo">AI 사용 안내</button></p>
  </div>
 </section>
 
@@ -1136,7 +1136,7 @@ function verdictHtml(r){
  const facts=its.map((it,i)=>r.cityFacts?.find(c=>idxOf(c.name)===i)||(r.cityFacts?.length===its.length&&!r.cityFacts[i].name?r.cityFacts[i]:null)||r.cityFacts?.[i]||null);
  const same=(vals,i)=>{const key=v=>v.replace(natRe,'').replace(/[\s·,.()]/g,'');const v=vals[i];return v?vals.filter(x=>x&&key(x)===key(v)).length:0};
  const cell=(v,i,vals,extra='',hl=true,pre='')=>`<td style="--pc:${PIN[i]}" data-c="${esc(its[i].name)}"${hl&&same(vals,i)>1?(same(vals,i)>=its.length?' class="same" title="세 곳 모두 같아요"':' class="same two" title="두 곳이 같아요"'):''}><span>${v?pre+esc(v).replace(/\s*\((나라 전체의 특성|나라 전체 특성|나라 공통)\)/g,'<sup class="nat" title="나라 전체의 특성">*</sup>'):'–'}</span>${extra}</td>`;
- const rows=[],catRow=([k,lb])=>{const pre=its.map(it=>preOf(it,k)),core=t=>t.replace(/\(.*?\)/g,'').replace(/[\s·]/g,''),vals=facts.map((f,i)=>{const a=(f&&f[k]||'').trim(),p=pre[i];if(!p)return a;const n=p.v;if(p.only||!a)return n;return a.replace(/[\s·]/g,'').includes(core(n))||core(n).includes(a.replace(/\(.*?\)/g,'').replace(/[\s·]/g,''))?n:`${n} · ${a}`});if(vals.some(Boolean)||(k==='nickname'&&facts.some(Boolean)))rows.push(`<tr><th scope="row">${lb}</th>${vals.map((v,i)=>cell(v,i,vals,pre[i]?pre[i].tag:'',true,pre[i]&&pre[i].pre||'')).join('')}</tr>`)};
+ const rows=[],catRow=([k,lb])=>{const pre=its.map(it=>preOf(it,k)),core=t=>t.replace(/\(.*?\)/g,'').replace(/[\s·]/g,''),vals=facts.map((f,i)=>{const a=(f&&f[k]||'').trim(),p=pre[i];if(!p)return a;const n=p.v;if(p.only||!a)return n;return a.replace(/[\s·]/g,'').includes(core(n))||core(n).includes(a.replace(/\(.*?\)/g,'').replace(/[\s·]/g,''))?n:`${n} · ${a}`});if(vals.some(Boolean)||((k==='nickname'||k==='person')&&facts.some(Boolean)))rows.push(`<tr><th scope="row">${lb}</th>${vals.map((v,i)=>cell(v,i,vals,pre[i]?pre[i].tag:'',true,pre[i]&&pre[i].pre||'')).join('')}</tr>`)};
  {const ov=facts.map(f=>(f&&f.overview||'').trim());if(ov.some(Boolean))rows.push(`<tr class="ov"><th scope="row">개요</th>${ov.map((v,i)=>`<td style="--pc:${PIN[i]}" data-c="${esc(its[i].name)}"><p>${v?esc(v):'–'}</p></td>`).join('')}</tr>`)}
  {const toks=its.map((it,i)=>{const st=((it.meta||{}).st||'').split(' · ').filter(Boolean).concat(gwTok(it.meta)?[gwTok(it.meta)]:[]),ro=((facts[i]&&facts[i].role)||'').split(/\s*·\s*/).map(x=>x.trim()).filter(x=>x&&!st.includes(x));return st.map(t=>({t,ai:0})).concat(ro.map(t=>({t,ai:1})))}),tk=t=>t.replace(/\s*\(.*?\)/g,'').replace(/\s/g,'');
   rows.push(`<tr><th scope="row" title="나라 안에서 이 도시의 자리: 수도 여부, 인구 순위, 맡은 역할">위상</th>${toks.map((ts,i)=>`<td style="--pc:${PIN[i]}" data-c="${esc(its[i].name)}"><span>${ts.length?ts.map(({t,ai})=>{const n=1+toks.filter((o,j)=>j!==i&&o.some(x=>tk(x.t)===tk(t))).length;const h=esc(t);return n>=toks.length?`<mark class="tok" title="세 곳 모두 같아요">${h}</mark>`:n>1?`<mark class="tok two" title="두 곳이 같아요">${h}</mark>`:h}).join(' · '):'–'}</span></td>`).join('')}</tr>`)}
@@ -1212,7 +1212,7 @@ function rulesW(nw,k){return `0. 답하지 않음(noAttempt): 학생이 "모르�
  - terrain 지형: 평야·고원·분지·해안·하구 등
  - climate 기후: 교과서 기후 이름 (예: 지중해성 기후, 사바나 기후). 괄호 안에 쾨펜 기후가 주어지면 그 이름을 그대로 쓴다
  - history 역사: 그 ${k}에서 일어난 대표적인 역사적 사건이나 사실 1~2개를 연도와 함께, 한 칸에 45자 안팎으로 (예: 1945년 원자 폭탄 투하 · 1996년 원폭 돔 세계유산 등재 / 기원전 753년 건설 전설, 고대 로마 제국의 수도). 생겨난 배경보다 학생이 기억할 만한 사건을 우선한다. 연도가 확실하지 않으면 연도 없이 쓴다
- - person 인물: 그 ${k}에서 태어났거나 자랐거나 큰 업적을 남긴 널리 알려진 인물 1~2명을 "이름(한 일)" 꼴로 쓴다 (예: 모차르트(작곡가, 이곳에서 태어남) · 프로이트(정신분석학자, 이곳에서 활동)). 역사·과학·문화·예술·스포츠에서 확실히 알려진 인물만 쓰고, 논쟁적인 현직 정치인이나 일반인은 쓰지 않는다. 확실하지 않으면 ""
+ - person 인물: 그 ${k}에서 태어났거나 자랐거나 큰 업적을 남긴 널리 알려진 인물 1~2명을 "이름(한 일)" 꼴로 쓴다 (예: 모차르트(작곡가, 이곳에서 태어남) · 프로이트(정신분석학자, 이곳에서 활동)). 역사·과학·문화·예술·스포츠·독립운동 등에서 널리 알려진 인물(역사 속 왕·장군·학자, 전직 대통령, 문인·예술가, 운동선수 등)을 쓴다. 작은 도시라도 그 고장에서 태어났거나 활동한 것으로 백과사전에 실릴 만큼 알려진 인물이 있으면 꼭 찾아 쓴다. 논쟁적인 현직 정치인과 일반인은 쓰지 않는다. 태어난 곳·활동한 곳이 확실하지 않은 인물은 지어내지 말고 ""
  - lang 언어: 그 ${k}에서 주로 쓰는 언어
  - religion 종교: 그 ${k}의 주요 종교
  - product 산업·특산물: 그 ${k}의 대표 산업이나 특산물
@@ -1249,7 +1249,7 @@ function rulesK(nw){return `0. 답하지 않음(noAttempt): 학생이 "모르겠
  - terrain 지형: 산지·분지·평야·해안·섬·하천 유역 등
  - climate 기후: 그 지역 기후의 특징 (예: 겨울이 따뜻한 남해안, 다설지, 내륙의 큰 기온 차)
  - history 역사: 그 시·군에서 일어난 대표적인 역사적 사건이나 사실 1~2개를 연도와 함께, 한 칸에 45자 안팎으로 (예: 1592년 한산도 대첩 · 조선 수군 통제영 / 1980년 5·18 민주화 운동). 연도가 확실하지 않으면 연도 없이 쓴다
- - person 인물: 그 시·군에서 태어났거나 자랐거나 큰 업적을 남긴 널리 알려진 인물 1~2명을 "이름(한 일)" 꼴로 쓴다 (예: 정약용(실학자, 이곳에서 유배 생활) · 이순신(장군, 이곳 앞바다에서 승리)). 역사·과학·문화·예술·스포츠에서 확실히 알려진 인물만 쓰고, 논쟁적인 현직 정치인이나 일반인은 쓰지 않는다. 확실하지 않으면 ""
+ - person 인물: 그 시·군에서 태어났거나 자랐거나 큰 업적을 남긴 널리 알려진 인물 1~2명을 "이름(한 일)" 꼴로 쓴다 (예: 정약용(실학자, 이곳에서 유배 생활) · 이순신(장군, 이곳 앞바다에서 승리)). 역사·과학·문화·예술·스포츠·독립운동 등에서 널리 알려진 인물(역사 속 왕·장군·학자, 전직 대통령, 문인·예술가, 운동선수 등)을 쓴다. 작은 시·군이라도 그 고장에서 태어났거나 활동한 것으로 백과사전에 실릴 만큼 알려진 인물이 있으면 꼭 찾아 쓴다. 논쟁적인 현직 정치인과 일반인은 쓰지 않는다. 태어난 곳·활동한 곳이 확실하지 않은 인물은 지어내지 말고 ""
  - product 산업·특산물: 대표 산업이나 특산물
  - food 향토 음식: 그 지역의 대표 음식
  - festival 축제: 대표 지역 축제
