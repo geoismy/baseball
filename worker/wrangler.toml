@@ -8,7 +8,7 @@ MODEL = "claude-haiku-5-5"     # Anthropic Claude Haiku 5.5 (채점 한 번에 �
 ALLOWED_ORIGINS = "https://geois.my"   # 게임을 올린 주소. 여러 개면 쉼표로
 RPM_PER_IP = "40"              # 교실 30명이 학교 공인 IP 하나를 공유하는 경우를 고려
 MAX_TRIES_PER_PUZZLE = "3"
-MONTHLY_CALL_LIMIT = "20000"   # 월 채점 상한(약 4만 원 안팎). 넘으면 프롬프트 복사 모드로 안내
+MONTHLY_CALL_LIMIT = "3000"    # 월 채점 상한(약 6천 원 안팎). 넘으면 프롬프트 복사 모드로 안내
 MAX_CONCURRENT = "4"
 CACHE_TTL_DAYS = "30"
 
