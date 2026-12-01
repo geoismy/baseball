@@ -55,6 +55,8 @@ AI 심판은 **Anthropic Claude Haiku 5.5**를 써요. Gemini API는 약관상 1
 
 서버는 `https://geois.my`에서 오는 요청만 받아요(`wrangler.toml`의 `ALLOWED_ORIGINS`). 다른 주소(GitHub Pages 등)에도 올리면 그 주소를 쉼표로 더하고 다시 `npx wrangler deploy` 하세요.
 
+**현재 운영 주소:** `https://joy-baseball.geoismyfault.workers.dev/api/judge` (상태 확인: 같은 주소 뒤에 `/health`). Cloudflare 워커 `joy-baseball`이 이 저장소의 `worker/` 폴더와 연결돼 있어서, GitHub에 올리면 자동으로 다시 배포돼요. API 키는 워커의 Secret(`ANTHROPIC_API_KEY`)으로만 저장돼 있어요.
+
 ### 비용과 한도
 - **채점 한 번:** 입력 약 5,000토큰, 출력 약 1,500토큰 → Haiku 5.5 요금(입력 100만 토큰당 $0.10, 출력 100만 토큰당 $0.50)으로 **약 $0.0013(2원 안팎)**이에요. 1,000번 채점에 2천 원 안팎이에요.
 - 같은 도시·같은 답은 서버가 30일 동안 저장해 두었다가 다시 쓰므로 비용이 들지 않아요.
