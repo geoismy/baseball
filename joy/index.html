@@ -79,7 +79,8 @@ textarea{width:100%;resize:vertical}
 .mode.duel.on b,.mode.duel.on span{color:#fff;opacity:1;text-shadow:0 2px 6px rgba(0,0,0,.7)}
 .mode b{font:700 clamp(20px,3.2vw,34px)/1.05 "IBM Plex Sans KR",sans-serif}
 .mode span{font-size:clamp(11.5px,1.4vw,14px);font-weight:700;opacity:.8;word-break:keep-all}
-@media(max-width:600px){.modes{gap:6px}.mode{padding:10px 6px!important}.mode b{font-size:19px!important}.mode span{font-size:11px}.mode span br{display:none}}
+.mode span i{display:block;font-style:normal;white-space:nowrap}
+@media(max-width:600px){.modes{gap:6px}.mode{padding:10px 6px!important}.mode b{font-size:19px!important}.mode span{font-size:11px}}
 .mode.solo{background:var(--clay);border-color:var(--clay);color:#fff}
 .mode.duel{background:#1c2f55;border-color:#1c2f55;color:#fff}
 .mode:not(.on){background:rgba(255,255,255,.05);border-color:#2b6b50;color:#cfe3d7;box-shadow:none}
@@ -637,9 +638,9 @@ img.emb{aspect-ratio:1;object-fit:contain;height:auto}
    <button class="kind" data-kind="kr" aria-pressed="false">한국도시야구<small id="kkN">전남·광주 통합 전 한국 161개 시·군 중 10곳</small></button>
   </div>
   <div class="modes" role="group" aria-label="플레이 방식">
-   <button class="mode solo" data-go="solo" aria-pressed="true"><b>혼자하기</b><span>몇 구 만에 <br>홈런을 칠까?</span></button>
-   <button class="mode duel" data-go="duel" aria-pressed="false"><img class="giant" src="img/giants.webp" alt="" aria-hidden="true" decoding="async"><b>대결하기</b><span>같은 도시를 <br>번갈아 던지기</span></button>
-   <button class="mode duel race" data-go="race" aria-pressed="false"><img class="giant" src="img/giants.webp" alt="" aria-hidden="true" decoding="async"><b>대결하기</b><span>다른 도시를 <br>동시에 던지기</span></button>
+   <button class="mode solo" data-go="solo" aria-pressed="true"><b>혼자하기</b><span><i>몇 구 안에</i><i>홈런을 칠까?</i></span></button>
+   <button class="mode duel" data-go="duel" aria-pressed="false"><img class="giant" src="img/giants.webp" alt="" aria-hidden="true" decoding="async"><b>대결하기</b><span><i>같은 도시를</i><i>번갈아 던지기</i></span></button>
+   <button class="mode duel race" data-go="race" aria-pressed="false"><img class="giant" src="img/giants.webp" alt="" aria-hidden="true" decoding="async"><b>대결하기</b><span><i>다른 도시를</i><i>동시에 던지기</i></span></button>
   </div>
   <button class="playball" id="playBall" type="button">PLAY BALL<b>!</b></button>
   <button class="howto" id="howTo" type="button"><span aria-hidden="true">⚾</span> 숫자야구(도시야구) 하는 법</button>
@@ -1496,7 +1497,7 @@ function raceGate(){
  if(isSmallScreen()){modal(`<h2 class="disp">⚠️ 큰 화면에서만 할 수 있어요</h2><p class="dwarn">'다른 도시를 동시에 던지기'는 화면을 반으로 나눠 두 팀이 <b>동시에 터치</b>하는 대결이에요. <b>전자칠판이나 패드</b>에서 해 주세요.<br>휴대폰에서는 '같은 도시를 번갈아 던지기'를 골라 주세요.</p><div class="acts"><span class="sp"></span><button class="btn clay" data-x="ok" autofocus>알겠어요</button></div>`,'intro').addEventListener('click',e=>{if(e.target.closest('[data-x]'))closeModal()});return}
  const go=()=>{Sfx.playBall();openDuelSetup('race')};
  if(multiTouch()){go();return}
- const m=modal(`<h2 class="disp">⚠️ 동시 터치가 안 되는 기기예요</h2><p class="dwarn">'다른 도시를 동시에 던지기'는 두 팀이 <b>동시에 터치</b>해야 해요. 마우스가 하나인 노트북·PC에서는 제대로 겨룰 수 없어요. <b>전자칠판이나 패드</b>에서 해 주세요.</p><div class="acts"><span class="sp"></span><button class="btn ghost" data-x="no">돌아가기</button><button class="btn mid" data-x="try">그래도 미리 보기</button></div>`,'intro');
+ const m=modal(`<h2 class="disp">⚠️ 동시 터치가 안 되는 기기예요</h2><p class="dwarn">'다른 도시를 동시에 던지기'는 두 팀이 <b>동시에 터치</b>해야 해요. 마우스가 하나인 노트북·PC에서는 두 팀이 한꺼번에 누를 수 없어요. <b>전자칠판이나 패드</b>를 추천해요.<br>그래도 실행해서 한 사람씩 번갈아 누르거나 혼자 연습할 수는 있어요.</p><div class="acts"><span class="sp"></span><button class="btn ghost" data-x="no">돌아가기</button><button class="btn mid" data-x="try">그래도 실행하기</button></div>`,'intro');
  m.addEventListener('click',e=>{const x=e.target.closest('[data-x]');if(!x)return;closeModal();if(x.dataset.x==='try')go()});
 }
 function raceGame(avoid){
