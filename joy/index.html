@@ -581,7 +581,8 @@ img.emb{aspect-ratio:1;object-fit:contain;height:auto}
 .sheet.intro h2{text-align:center}
 .sheet.intro .matchup .emb{width:110px}
 .sheet.intro .rules{list-style:none;margin:6px auto 0;padding:12px 16px;display:grid;gap:8px;text-align:left;background:var(--bg);border-radius:14px;max-width:360px;font-weight:700;font-size:15px}
-.sheet.intro .rules b{display:inline-block;width:28px;text-align:center}
+.sheet.intro .rules li{display:flex;align-items:baseline;gap:2px}
+.sheet.intro .rules b{display:inline-block;flex:none;width:28px;text-align:center}
 .sheet.intro>.acts:last-child{justify-content:center}
 .btn.big{font-size:18px;padding:14px 28px}
 @media(max-width:600px){
@@ -647,7 +648,7 @@ img.emb{aspect-ratio:1;object-fit:contain;height:auto}
   <!-- 야구에 바치는 작은 헌정: 우승 두 번, 그리고 별 하나 -->
   <p class="tribute"><a href="https://www.youtube.com/watch?v=khFW61c9rCQ" target="_blank" rel="noopener noreferrer" aria-label="유튜브 영상">🏆</a><a href="https://www.youtube.com/watch?v=nSPC8o_n7Ks" target="_blank" rel="noopener noreferrer" aria-label="유튜브 영상">🏆</a><a href="https://www.youtube.com/watch?v=DTE3oymdnok" target="_blank" rel="noopener noreferrer" aria-label="유튜브 영상">⭐</a></p>
   <!-- 버전: 고칠 때마다 숫자와 날짜를 올리고 GUIDE.md 「버전 기록」에 한 줄 적기 -->
-  <p class="ver"><span id="ver">v1.28 (20261202)</span> · <button type="button" class="ailink" id="aiInfo">AI 사용 안내</button></p>
+  <p class="ver"><span id="ver">v1.29 (20261202)</span> · <button type="button" class="ailink" id="aiInfo">AI 사용 안내</button></p>
  </div>
 </section>
 
@@ -1495,7 +1496,8 @@ const isSmallScreen=()=>Math.min(innerWidth,innerHeight)<500||innerWidth<700;
 const multiTouch=()=>(navigator.maxTouchPoints||0)>=2;
 function raceGate(){
  if(isSmallScreen()){modal(`<h2 class="disp">⚠️ 큰 화면에서만 할 수 있어요</h2><p class="dwarn">'다른 도시를 동시에 던지기'는 화면을 반으로 나눠 두 팀이 <b>동시에 터치</b>하는 대결이에요. <b>전자칠판이나 패드</b>에서 해 주세요.<br>휴대폰에서는 '같은 도시를 번갈아 던지기'를 골라 주세요.</p><div class="acts"><span class="sp"></span><button class="btn clay" data-x="ok" autofocus>알겠어요</button></div>`,'intro').addEventListener('click',e=>{if(e.target.closest('[data-x]'))closeModal()});return}
- const go=()=>{Sfx.playBall();openDuelSetup('race')};
+ Sfx.playBall();   // 플레이볼 소리는 첫 화면 PLAY BALL에서만
+ const go=()=>openDuelSetup('race');
  if(multiTouch()){go();return}
  const m=modal(`<h2 class="disp">⚠️ 동시 터치가 안 되는 기기예요</h2><p class="dwarn">'다른 도시를 동시에 던지기'는 두 팀이 <b>동시에 터치</b>해야 해요. 마우스가 하나인 노트북·PC에서는 두 팀이 한꺼번에 누를 수 없어요. <b>전자칠판이나 패드</b>를 추천해요.<br>그래도 실행해서 한 사람씩 번갈아 누르거나 혼자 연습할 수는 있어요.</p><div class="acts"><span class="sp"></span><button class="btn ghost" data-x="no">돌아가기</button><button class="btn mid" data-x="try">그래도 실행하기</button></div>`,'intro');
  m.addEventListener('click',e=>{const x=e.target.closest('[data-x]');if(!x)return;closeModal();if(x.dataset.x==='try')go()});
@@ -1516,13 +1518,13 @@ function startRace(teams){
   <div class="matchup"><div>${emblem(a,1)}<b>${esc(a.n)}</b><span>왼쪽 화면</span></div><i>VS</i><div>${emblem(b,1)}<b>${esc(b.n)}</b><span>오른쪽 화면</span></div></div>
   <ul class="rules"><li><b>⚡</b>화면을 반씩 나눠 각자 다른 문제를 동시에 풀어요</li><li><b>🏆</b>먼저 홈런을 치는 팀이 이겨요</li><li><b>👀</b>옆 팀 기록은 단서가 아니에요. 내 판정에 집중!</li><li><b>🔍</b>도시탐색은 이긴 팀만 도전해요</li></ul>
   <div class="acts"><button class="btn clay big" data-x="go" autofocus>플레이 볼!</button></div>`,'intro');
- m.addEventListener('click',e=>{if(e.target.closest('[data-x]')){closeModal();Sfx.playBall();S.race.t0=Date.now();raceClock()}});
+ m.addEventListener('click',e=>{if(e.target.closest('[data-x]')){closeModal();S.race.t0=Date.now();raceClock()}});
 }
 function raceClock(){stopRace();const R=S.race;if(!R)return;R.tid=setInterval(()=>{const v=$('#rClock');if(v&&R.t0)v.textContent=fmtTime(Math.floor(((R.end||Date.now())-R.t0)/1000))},250)}
 function stopRace(){if(S.race&&S.race.tid){clearInterval(S.race.tid);S.race.tid=null}}
 function drawRace(){
  const R=S.race;
- $('#rTop').innerHTML=`<div class="ttl disp"><small>숫자야구 말고</small>도시야구</div><div class="stat"><i>${S.mode==='kr'?'한국 시·군':'세계 도시'}</i><b>동시에 대결</b></div><div class="sp"></div><div class="ctrl"><button class="ibtn" id="rEnd" aria-label="그만하기">${ICON.home}<span class="lbl">그만하기</span></button><button class="ibtn" id="rSnd" aria-label="효과음 ${S.cfg.sound?'끄기':'켜기'}">${S.cfg.sound?ICON.sndOn:ICON.sndOff}</button></div>`;
+ $('#rTop').innerHTML=`<div class="ttl disp"><small>숫자야구 말고</small>도시야구</div><div class="stat half"><i>${S.mode==='kr'?'한국 시·군':'세계 도시'}</i><b>동시에 대결</b></div><div class="sp"></div><div class="ctrl"><button class="ibtn" id="rEnd" aria-label="그만하기">${ICON.home}<span class="lbl">그만하기</span></button><button class="ibtn" id="rSnd" aria-label="효과음 ${S.cfg.sound?'끄기':'켜기'}">${S.cfg.sound?ICON.sndOn:ICON.sndOff}</button>${SITE}</div>`;
  drawBar();drawPanel(0);drawPanel(1);
 }
 function drawBar(){
