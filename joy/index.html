@@ -233,9 +233,14 @@ textarea{width:100%;resize:vertical}
 .rpanel .plate{grid-template-columns:minmax(0,1fr);padding:6px}
 .rpanel .slot{min-height:clamp(44px,7vh,84px)}
 .rpanel .slot{--fmax:clamp(15px,2.6vh,30px)}
-.rpanel .cards{flex:0 0 auto;grid-auto-rows:clamp(38px,5.6vh,60px);gap:clamp(4px,.7vh,8px) clamp(6px,.8vw,10px)}
-.rpanel .card{padding:2px 8px;min-height:0;border-width:2px;--fmax:clamp(14px,2.3vh,24px)}
-.rpanel .card .cs{font-size:clamp(10px,1.3vh,13px)}
+/* 도시 카드 4열×3행, 마지막 줄 빈 두 칸은 결정 버튼 */
+.rpanel .cards{--rh:clamp(44px,7vh,74px);flex:0 0 auto;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:var(--rh);gap:clamp(4px,.7vh,8px) clamp(4px,.6vw,8px)}
+.rpanel .cards .rpitch{grid-column:span 2;min-height:0!important;height:auto;border-radius:12px}
+.rpanel .card{padding:2px 6px;min-height:0;border-width:2px;--fmax:clamp(14px,2.6vh,26px)}
+.rpanel .card .cs{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:clamp(10px,1.3vh,13px);font-size:min(clamp(10px,1.3vh,13px),calc(100cqi / (var(--m) * 1.02)))}
+/* 긴 이름은 한 줄로 너무 작아지면 두 줄로 나눠 크게 */
+.rpanel .card.two .cn .ln{display:block}
+.rpanel .card.two .cn{line-height:1.05;font-size:var(--fmax);font-size:min(var(--fmax),calc(100cqi / (var(--n2) * 1.06)),calc((var(--rh) - 26px) / 2.2))}
 .rpanel .pitch{min-height:clamp(40px,5vh,56px);flex-direction:row;gap:10px;font-size:clamp(16px,1.7vw,22px)}
 .rpanel .pitch svg{width:26px;height:26px}
 .rhist{flex:1 1 auto;min-height:clamp(120px,24vh,400px);list-style:none;margin:0;padding:6px;overflow:auto;background:var(--card);border-radius:12px;border:2px solid var(--line);touch-action:pan-y}
@@ -647,7 +652,7 @@ img.emb{aspect-ratio:1;object-fit:contain;height:auto}
   <!-- 야구에 바치는 작은 헌정: 우승 두 번, 그리고 별 하나 -->
   <p class="tribute"><a href="https://www.youtube.com/watch?v=khFW61c9rCQ" target="_blank" rel="noopener noreferrer" aria-label="유튜브 영상">🏆</a><a href="https://www.youtube.com/watch?v=nSPC8o_n7Ks" target="_blank" rel="noopener noreferrer" aria-label="유튜브 영상">🏆</a><a href="https://www.youtube.com/watch?v=DTE3oymdnok" target="_blank" rel="noopener noreferrer" aria-label="유튜브 영상">⭐</a></p>
   <!-- 버전: 고칠 때마다 숫자와 날짜를 올리고 GUIDE.md 「버전 기록」에 한 줄 적기 -->
-  <p class="ver"><span id="ver">v1.30 (20261202)</span> · <button type="button" class="ailink" id="aiInfo">AI 사용 안내</button></p>
+  <p class="ver"><span id="ver">v1.31 (20261202)</span> · <button type="button" class="ailink" id="aiInfo">AI 사용 안내</button></p>
  </div>
 </section>
 
@@ -1537,10 +1542,10 @@ function drawPanel(p){
  const H=g.hist,ids=done?g.secret:g.slots,won=done&&R.winner===p;
  pan.innerHTML=`<div class="plate"><div class="slots" style="--k:${g.n}">${ids.map((id,i)=>{const it=id&&g.byId[id];return `<div class="slot ${it?'filled':''}${reveal?' ans':''}${won?' hrs':''}" data-rs="${i}" role="button" aria-label="${i+1}번째 자리 ${it?esc(it.name):'비어 있음'}"><b class="sn" aria-hidden="true">${i+1}</b>${it?nameHtml(it):''}</div>`}).join('')}</div></div>
   ${reveal?`<p class="rans">🔓 정답은 이 ${NW()} ${g.mode==='kr'?'시·군':'도시'}였어요</p>`:''}
-  <div class="cards" role="group" aria-label="${esc(t.n)} 후보 도시">${g.items.map(it=>{const sl=g.slots.indexOf(it.id);return `<div class="card ${sl>=0?'used':''}" data-rc="${it.id}" ${sl>=0?`data-slot="${sl+1}"`:''} role="button" aria-label="${esc(it.name)}, ${esc(it.sub)}">${nameHtml(it)}<span class="cs" style="--m:${it.sub.length}">${esc(it.sub)}</span></div>`}).join('')}</div>
-  <button class="pitch wide rpitch" type="button" ${g.slots.every(Boolean)&&!done&&R.t0?'':'disabled'} style="--pc:${t.c}">${ICON.ball}<span>결정</span></button>
+  <div class="cards" role="group" aria-label="${esc(t.n)} 후보 도시">${g.items.map(it=>{const sl=g.slots.indexOf(it.id);return `<div class="card ${sl>=0?'used':''}" data-rc="${it.id}" ${sl>=0?`data-slot="${sl+1}"`:''} role="button" aria-label="${esc(it.name)}, ${esc(it.sub)}">${nameHtml(it)}<span class="cs" style="--m:${it.sub.length}">${esc(it.sub)}</span></div>`}).join('')}<button class="pitch wide rpitch" type="button" ${g.slots.every(Boolean)&&!done&&R.t0?'':'disabled'} style="--pc:${t.c}">${ICON.ball}<span>결정</span></button></div>
   <ol class="rhist" aria-label="${esc(t.n)} 투구 기록">${H.length?H.map((h,i)=>`<li class="hrow ${i===H.length-1?'last':''}"><span class="n">${i+1}</span><span class="g">${h.guess.map(id=>{const nm=g.byId[id].name;return `<span style="--n:${nm.length}"><b>${esc(nm)}</b></span>`}).join('')}</span><span class="bdg">${h.s||h.b?`${h.s?`<b class="s">${h.s}S</b>`:''}${h.b?`<b class="b">${h.b}B</b>`:''}`:'<b class="o">OUT</b>'}</span></li>`).join(''):`<li class="empty">카드를 눌러 ${NW()} 자리를 채우고 결정!</li>`}</ol>`;
  const hl=pan.querySelector('.rhist');hl.scrollTop=hl.scrollHeight;
+ pan.querySelectorAll('.card').forEach(c=>{const n=c.querySelector('.cn.brk');if(!n)return;const L=+n.style.getPropertyValue('--n'),n2=+n.style.getPropertyValue('--n2'),w=c.clientWidth-14,one=w/(L*1.06),two=Math.min(w/(n2*1.06),(c.clientHeight-26)/2.2);c.classList.toggle('two',one<15&&two>one+1)});
 }
 function racePitch(p){
  const R=S.race,g=R.games[p];if(!R||R.winner!=null||!g.slots.every(Boolean))return;
