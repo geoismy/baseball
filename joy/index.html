@@ -210,6 +210,52 @@ textarea{width:100%;resize:vertical}
  .hrow .g span{padding:1px 3px;--fmax:14px}
 }
 
+/* ═════════ 동시에 대결 (화면 반반) ═════════ */
+#race{display:grid;grid-template-rows:auto minmax(0,1fr);height:100vh;height:100dvh;overflow:hidden;background:var(--bg);touch-action:none;user-select:none;-webkit-user-select:none}
+#race .top{grid-column:auto}
+#race .top .ttl{cursor:default}
+.rbody{display:grid;grid-template-columns:minmax(0,1fr) clamp(86px,9vw,150px) minmax(0,1fr);min-height:0;position:relative}
+.rpanel{--tc:#2b6b50;display:flex;flex-direction:column;gap:clamp(6px,1vh,12px);padding:clamp(8px,1.2vw,18px);min-height:0;min-width:0;position:relative;overflow:hidden;border-top:7px solid var(--tc);background:transparent;background:linear-gradient(color-mix(in srgb,var(--tc) 9%,transparent),transparent 160px)}
+.rhead{display:flex;align-items:center;gap:10px;min-width:0}
+.rhead .emb{width:clamp(36px,3.8vw,56px);height:clamp(36px,3.8vw,56px);object-fit:contain;flex:none}
+.rhead b{font:700 clamp(18px,2.1vw,28px)/1.1 "IBM Plex Sans KR",sans-serif;color:var(--tc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rhead .rpc{margin-left:auto;font:800 clamp(13px,1.3vw,16px) "Gothic A1",sans-serif;color:var(--mute);white-space:nowrap}
+.rhead .rpc b{font:900 clamp(18px,2vw,26px) Orbitron;color:var(--ink)}
+.rpanel .plate{grid-template-columns:minmax(0,1fr)}
+.rpanel .slot{min-height:clamp(50px,9vh,110px)}
+.rpanel .cards{flex:1 1 auto;min-height:0}
+.rpanel .card{padding:4px 10px;min-height:0}
+.rpanel .pitch{min-height:clamp(44px,6vh,64px);flex-direction:row;gap:10px;font-size:clamp(17px,1.8vw,24px)}
+.rpanel .pitch svg{width:28px;height:28px}
+.rhist{flex:0 0 clamp(96px,22vh,250px);list-style:none;margin:0;padding:4px;overflow:auto;background:var(--card);border-radius:12px;border:2px solid var(--line);touch-action:pan-y}
+.rhist .hrow{padding:4px;gap:6px}
+.rhist .empty{color:var(--mute);font-size:13px;padding:8px;line-height:1.6}
+.rflash{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:5}
+.rflash b{font:700 clamp(30px,4.4vw,72px)/1.1 "IBM Plex Sans KR",sans-serif;padding:.2em .6em;border-radius:20px;background:rgba(6,25,17,.9);color:var(--chalk);animation:rflash .9s ease-out forwards}
+@keyframes rflash{0%{transform:scale(.6);opacity:0}20%{transform:scale(1.06);opacity:1}75%{opacity:1}100%{opacity:0}}
+.rmid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2vh,22px);background:var(--board);color:var(--chalk);padding:8px 4px;text-align:center}
+.rmid i{font-style:normal;font:800 12px "Gothic A1",sans-serif;color:#9fc9b3}
+.rclock{font:900 clamp(22px,2.6vw,42px)/1 Orbitron;color:var(--S);letter-spacing:.02em}
+.rvs{font:900 clamp(20px,2.2vw,34px) Orbitron;color:#cfe3d7}
+.rmid .emb{width:clamp(40px,5vw,72px);height:auto}
+.rmid small{font:700 12px/1.5 "Gothic A1",sans-serif;color:#9fc9b3;word-break:keep-all}
+.rpanel.win{box-shadow:inset 0 0 0 5px var(--S)}
+.rpanel.lose .cards,.rpanel.lose .pitch,.rpanel.lose .rhist{opacity:.4;filter:grayscale(.4)}
+.rans{margin:-4px 0 0;font:800 14px "Gothic A1",sans-serif;color:var(--O);text-align:center}
+.slot.ans{border-style:solid;border-color:var(--O);background:#fff4f2}
+.slot.ans .sn{color:var(--O)}
+.slot.hrs{border-style:solid;border-color:#e0b400;background:#fff6cc}.slot.hrs .sn{color:#a07800}
+.rwin{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:20;background:rgba(6,25,17,.95);color:var(--chalk);border:4px solid var(--S);border-radius:26px;padding:clamp(16px,2.4vh,28px) clamp(18px,2.4vw,36px);text-align:center;width:min(92%,520px);box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.rwin .emb{width:clamp(70px,8vw,120px);height:auto}
+.rwin h2{margin:6px 0 2px;font:700 clamp(30px,3.6vw,54px)/1.1 "IBM Plex Sans KR",sans-serif;color:var(--S)}
+.rwin p{margin:0 0 14px;font-weight:700;color:#cfe3d7}
+.rwin .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.dstyle{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 4px}
+.dstyle button{border:2.5px solid var(--line);background:var(--card);border-radius:14px;padding:10px 12px;font:700 17px "IBM Plex Sans KR",sans-serif;color:var(--ink);cursor:pointer;text-align:center}
+.dstyle button small{display:block;font:700 12.5px/1.4 "Gothic A1",sans-serif;color:var(--mute);margin-top:2px}
+.dstyle button.on{border-color:var(--clay);background:#fff4ec;box-shadow:0 0 0 3px rgba(217,113,63,.18)}
+@media(max-width:600px),(max-height:700px){.dstyle{margin:6px 0 0;gap:6px}.dstyle button{padding:6px 8px;font-size:14px}.dstyle button small{display:none}}
+.dwarn{margin:8px 0 0;padding:10px 14px;border-radius:12px;background:#fff4e0;border:2px dashed #e0a800;color:#7a5600;font-weight:700;font-size:14px;line-height:1.55;word-break:keep-all}
 /* 투구 연출 */
 .ball{position:fixed;width:34px;height:34px;left:0;top:0;pointer-events:none;z-index:60}
 .verdict{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:61;padding:16px}
@@ -606,6 +652,15 @@ img.emb{aspect-ratio:1;object-fit:contain;height:auto}
  </aside>
 </section>
 
+<section id="race" class="hide" aria-label="동시에 대결">
+ <header class="top" id="rTop"></header>
+ <div class="rbody" id="rBody">
+  <div class="rpanel" data-p="0" id="rp0"></div>
+  <div class="rmid" id="rMid"></div>
+  <div class="rpanel" data-p="1" id="rp1"></div>
+ </div>
+</section>
+
 <div id="layer"></div>
 <div id="toast" class="toast hide" role="status" aria-live="polite"></div>
 
@@ -748,7 +803,7 @@ $('#start').addEventListener('click',e=>{
   Sfx.playBall();if(S.play==='duel'){openDuelSetup()}else{S.duel=null;S.solo={games:0};showGame();startGame()}})()}
 });
 function showGame(){$('#start').classList.add('hide');$('#game').classList.remove('hide')}
-function goHome(){stopTimer();closeModal();S.duel=null;S.g=null;$('#game').classList.add('hide');$('#start').classList.remove('hide');renderStart()}
+function goHome(){stopTimer();stopRace();closeModal();S.duel=null;S.race=null;S.g=null;$('#race').classList.add('hide');$('#game').classList.add('hide');$('#start').classList.remove('hide');renderStart()}
 
 /* ═════════ 게임 시작: 1,000개 도시에서 10곳 ═════════ */
 function drawCities(){
@@ -959,12 +1014,13 @@ function flyToHist(from){
 }
 
 /* ═════════ 홈런 순간: 타구음 + 함성 + 꽃가루 ═════════ */
-function confetti(team){
+function confetti(team,box){
  return new Promise(res=>{
   Sfx.crack();Sfx.crowd(3.2);setTimeout(()=>Sfx.crowd(2.4),900);
   if(reduced){res();return}
   const cv=document.createElement('canvas');cv.className='confetti';document.body.appendChild(cv);
-  const ctx=cv.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.scale(dpr,dpr);
+  if(box)cv.style.cssText=`inset:auto;left:${box.left}px;top:${box.top}px;width:${box.width}px;height:${box.height}px`;
+  const ctx=cv.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1),W=box?box.width:innerWidth,H=box?box.height:innerHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.scale(dpr,dpr);
   const cols=[team?team.c:'#d9713f','#ffd23f','#ffe98a','#39d97f','#ffffff','#4fa3ff','#ff5c8a','#b36bff',team?team.c:'#ffd23f'];
   const sc=Math.min(1.3,Math.max(.75,H/760)),SH=['r','r','r','c','rib','rib','star'];
   const mk=(x,y,ang,spd,o={})=>({x,y,vx:Math.cos(ang)*spd,vy:Math.sin(ang)*spd,r:Math.random()*6.28,vr:(Math.random()-.5)*.35,w:6+Math.random()*7,h:9+Math.random()*9,c:cols[Math.random()*cols.length|0],s:SH[Math.random()*SH.length|0],ph:Math.random()*6.28,born:o.d||0,g:o.g||.3,life:o.l||4200});
@@ -1138,7 +1194,7 @@ function renderBonus(){
   <h2 class="disp">한 걸음 더: 도시탐색</h2>
   ${stampHtml(g.secret)}
   ${g.view==='result'&&last?`${verdictHtml(last)}
-  <div class="row endrow"><span class="sp"></span><button class="btn ghost" id="bonusHome">처음으로</button><button class="btn clay" id="bonusAgain" autofocus>${D?'다시 대결':'한 판 더'}</button></div>`:
+  <div class="row endrow"><span class="sp"></span><button class="btn ghost" id="bonusHome">처음으로</button><button class="btn clay" id="bonusAgain" autofocus>${D||S.race?'다시 대결':'한 판 더'}</button></div>`:
   `<label for="answer" class="qlabel">${nw} ${g.mode==='kr'?'시·군':'도시'}의 공통점은 무엇일까요? 상상력을 발휘해서 적어 보세요.</label>
   <p class="qnote" id="qnote">너무 당연한 것, 글자 수·첫 글자·${g.mode==='kr'?'같은 도':'같은 대륙'}처럼 보면 바로 아는 것은 빼고 적어 주세요.</p>
   <textarea id="answer" class="answer" maxlength="200" aria-describedby="qnote" placeholder="끙끙거리며 상상해 보세요.&#10;세 번 끙끙했는데도 잘 모르겠다면 '도와줘'를 클릭하세요.">${esc(g.draft||'')}</textarea>
@@ -1181,7 +1237,7 @@ main.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b||!S.g||S.g.phase==='play')return;
  if(b.id==='retry'){S.g.view='input';renderMain();setTimeout(()=>{const t=$('#answer');if(t){t.focus();t.select()}},30);return}
  if(b.id==='bonusHome'){goHome();return}
- if(b.id==='bonusAgain'){if(S.duel)rematch();else startGame();return}
+ if(b.id==='bonusAgain'){if(S.duel||S.race)rematch();else startGame();return}
  if(b.id==='submitAns'||b.id==='helpAns'){
   const help=b.id==='helpAns',ans=help?'도와줘':($('#answer')?.value||'').replace(/\s+/g,' ').trim();
   if(!ans){toast("생각한 공통점을 적거나, 잘 모르겠다면 '도와줘'를 클릭하세요.",3200);return}
@@ -1422,18 +1478,105 @@ function tickTimer(){
  if(left<=0){stopTimer();if(S.duel&&S.g.phase==='play'&&!busy){busy=true;Sfx.result(0,0);S.duel.half++;S.g.slots=Array(S.g.n).fill(null);renderAll();batterSplash(S.duel.teams[S.duel.half%2],`시간 초과! ${halfLabel(S.duel.half)}`).then(()=>{busy=false;startTimer()})}}
 }
 
+/* ═════════ 동시에 대결: 화면을 반씩 나눠 각자 다른 문제, 먼저 홈런 치는 팀 승리 ═════════ */
+const isSmallScreen=()=>Math.min(innerWidth,innerHeight)<500||innerWidth<700;
+function raceGame(avoid){
+ const N=S.cfg.n;let pool;
+ for(let k=0;k<20;k++){pool=drawCities();if(!avoid||!pool.some(x=>avoid.has(x.name)))break}
+ const secret=shuffle(pool.map(x=>x.id)).slice(0,N);
+ return {n:N,items:pool,byId:Object.fromEntries(pool.map(x=>[x.id,x])),secret,slots:Array(N).fill(null),hist:[],pitches:0,phase:'play',view:'input',best:null,results:[],kind:'도시',mode:S.mode==='kr'&&KR?'kr':'world',hrTeam:null};
+}
+function startRace(teams){
+ const g0=raceGame(),g1=raceGame(new Set(g0.items.map(x=>x.name)));
+ S.duel=null;S.g=null;S.race={teams,games:[g0,g1],t0:0,end:0,winner:null};
+ $('#start').classList.add('hide');$('#game').classList.add('hide');$('#race').classList.remove('hide');
+ drawRace();
+ const [a,b]=teams;
+ const m=modal(`<h2 class="disp">동시에 대결!</h2>
+  <div class="matchup"><div>${emblem(a,1)}<b>${esc(a.n)}</b><span>왼쪽 화면</span></div><i>VS</i><div>${emblem(b,1)}<b>${esc(b.n)}</b><span>오른쪽 화면</span></div></div>
+  <ul class="rules"><li><b>⚡</b>화면을 반씩 나눠 각자 다른 문제를 동시에 풀어요</li><li><b>🏆</b>먼저 홈런을 치는 팀이 이겨요</li><li><b>👀</b>옆 팀 기록은 단서가 아니에요. 내 판정에 집중!</li><li><b>🔍</b>도시탐색은 이긴 팀만 도전해요</li></ul>
+  <div class="acts"><button class="btn clay big" data-x="go" autofocus>플레이 볼!</button></div>`,'intro');
+ m.addEventListener('click',e=>{if(e.target.closest('[data-x]')){closeModal();Sfx.playBall();S.race.t0=Date.now();raceClock()}});
+}
+function raceClock(){stopRace();const R=S.race;if(!R)return;R.tid=setInterval(()=>{const v=$('#rClock');if(v&&R.t0)v.textContent=fmtTime(Math.floor(((R.end||Date.now())-R.t0)/1000))},250)}
+function stopRace(){if(S.race&&S.race.tid){clearInterval(S.race.tid);S.race.tid=null}}
+function drawRace(){
+ const R=S.race;
+ $('#rTop').innerHTML=`<div class="ttl disp"><small>숫자야구 말고</small>도시야구</div><div class="stat"><i>${S.mode==='kr'?'한국 시·군':'세계 도시'}</i><b>동시에 대결</b></div><div class="sp"></div><div class="ctrl"><button class="ibtn" id="rEnd" aria-label="그만하기">${ICON.home}<span class="lbl">그만하기</span></button><button class="ibtn" id="rSnd" aria-label="효과음 ${S.cfg.sound?'끄기':'켜기'}">${S.cfg.sound?ICON.sndOn:ICON.sndOff}</button></div>`;
+ drawPanel(0);drawPanel(1);drawMid();
+}
+function drawMid(){
+ const R=S.race,el=(R.t0?Math.floor(((R.end||Date.now())-R.t0)/1000):0);
+ $('#rMid').innerHTML=`<i>경기 시간</i><div class="rclock" id="rClock">${fmtTime(el)}</div><div class="rvs">VS</div><small>먼저<br>홈런!</small>`;
+}
+function drawPanel(p){
+ const R=S.race,g=R.games[p],t=R.teams[p],done=R.winner!=null,reveal=done&&R.winner!==p,pan=$('#rp'+p);
+ pan.className=`rpanel${done?(R.winner===p?' win':' lose'):''}`;pan.style.setProperty('--tc',t.c);
+ const H=g.hist,ids=done?g.secret:g.slots,won=done&&R.winner===p;
+ pan.innerHTML=`<div class="rhead">${emblem(t)}<b>${esc(t.n)}</b><span class="rpc"><b>${g.pitches}</b>구</span></div>
+  <div class="plate"><div class="slots" style="--k:${g.n}">${ids.map((id,i)=>{const it=id&&g.byId[id];return `<div class="slot ${it?'filled':''}${reveal?' ans':''}${won?' hrs':''}" data-rs="${i}" role="button" aria-label="${i+1}번째 자리 ${it?esc(it.name):'비어 있음'}"><b class="sn" aria-hidden="true">${i+1}</b>${it?nameHtml(it):''}</div>`}).join('')}</div></div>
+  ${reveal?`<p class="rans">🔓 정답은 이 ${NW()} ${g.mode==='kr'?'시·군':'도시'}였어요</p>`:''}
+  <div class="cards" role="group" aria-label="${esc(t.n)} 후보 도시">${g.items.map(it=>{const sl=g.slots.indexOf(it.id);return `<div class="card ${sl>=0?'used':''}" data-rc="${it.id}" ${sl>=0?`data-slot="${sl+1}"`:''} role="button" aria-label="${esc(it.name)}, ${esc(it.sub)}">${nameHtml(it)}<span class="cs" style="--m:${it.sub.length}">${esc(it.sub)}</span></div>`}).join('')}</div>
+  <button class="pitch wide rpitch" type="button" ${g.slots.every(Boolean)&&!done&&R.t0?'':'disabled'} style="--pc:${t.c}">${ICON.ball}<span>결정</span></button>
+  <ol class="rhist" aria-label="${esc(t.n)} 투구 기록">${H.length?H.map((h,i)=>`<li class="hrow ${i===H.length-1?'last':''}"><span class="n">${i+1}</span><span class="g">${h.guess.map(id=>{const nm=g.byId[id].name;return `<span style="--n:${nm.length}"><b>${esc(nm)}</b></span>`}).join('')}</span><span class="bdg">${h.s||h.b?`${h.s?`<b class="s">${h.s}S</b>`:''}${h.b?`<b class="b">${h.b}B</b>`:''}`:'<b class="o">OUT</b>'}</span></li>`).join(''):`<li class="empty">카드를 눌러 ${NW()} 자리를 채우고 결정!</li>`}</ol>`;
+ const hl=pan.querySelector('.rhist');hl.scrollTop=hl.scrollHeight;
+}
+function racePitch(p){
+ const R=S.race,g=R.games[p];if(!R||R.winner!=null||!g.slots.every(Boolean))return;
+ const guess=g.slots.slice(),r=judgePitch(guess,g.secret);
+ g.pitches++;g.hist.push({guess,...r});g.slots=Array(g.n).fill(null);
+ if(r.s===g.n){raceWin(p);return}
+ Sfx.result(r.s,r.b);drawPanel(p);
+ const f=document.createElement('div');f.className='rflash';f.innerHTML=`<b>${r.s||r.b?`${r.s?r.s+' 스트라이크':''}${r.s&&r.b?' ':''}${r.b?r.b+' 볼':''}`:'아웃!'}</b>`;$('#rp'+p).appendChild(f);setTimeout(()=>f.remove(),950);
+}
+function raceWin(p){
+ const R=S.race,g=R.games[p],w=R.teams[p];
+ R.winner=p;R.end=Date.now();stopRace();g.phase='bonus';
+ drawRace();
+ const box=$('#rp'+p).getBoundingClientRect();
+ confetti(w,{left:box.left,top:box.top,width:box.width,height:box.height});
+ const sec=Math.floor((R.end-R.t0)/1000);
+ const d=document.createElement('div');d.className='rwin';d.setAttribute('role','dialog');d.setAttribute('aria-label',`${w.n} 승리`);
+ d.innerHTML=`${emblem(w,1)}<h2>${esc(w.n)} 승리!</h2><p>${g.pitches}구 만에 홈런 · ${fmtTime(sec)}</p><div class="acts"><button class="btn ghost" data-rx="stop">그만하기</button><button class="btn mid" data-rx="again">다시 대결</button><button class="btn clay" data-rx="go">🔍 ${esc(w.n)} 도시탐색</button></div>`;
+ $('#rBody').appendChild(d);
+}
+function raceBonus(){
+ const R=S.race,g=R.games[R.winner];
+ $('#race').classList.add('hide');S.g=g;g.phase='bonus';g.view='input';showGame();renderAll();setTimeout(()=>$('#answer')?.focus(),50);
+}
+$('#race').addEventListener('pointerdown',e=>{
+ const R=S.race;if(!R||e.button>0)return;
+ const pn=e.target.closest('.rpanel');if(!pn||R.winner!=null||!R.t0||$('#layer').children.length)return;
+ const p=+pn.dataset.p,g=R.games[p];
+ const c=e.target.closest('[data-rc]'),sl=e.target.closest('[data-rs]'),b=e.target.closest('.rpitch');
+ if(c){e.preventDefault();const id=c.dataset.rc,cur=g.slots.indexOf(id);if(cur>=0)g.slots[cur]=null;else{const k=g.slots.indexOf(null);if(k<0)return;g.slots[k]=id}Sfx.tap();drawPanel(p)}
+ else if(sl){const i=+sl.dataset.rs;if(g.slots[i]){e.preventDefault();g.slots[i]=null;Sfx.tap();drawPanel(p)}}
+ else if(b&&!b.disabled){e.preventDefault();racePitch(p)}
+});
+$('#race').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.id==='rSnd'){S.cfg.sound=!S.cfg.sound;saveCfg();drawRace();Sfx.tap();return}
+ if(b.id==='rEnd'){if(S.race&&S.race.winner!=null){goHome();return}confirmBox('대결을 그만할까요?','승부를 내지 않고<br>처음 화면으로 돌아가요.','그만하기',goHome);return}
+ const x=b.dataset.rx;if(!x)return;
+ if(x==='go')raceBonus();else if(x==='again')rematch();else goHome();
+});
+addEventListener('resize',()=>{if(S.race&&!$('#race').classList.contains('hide')&&isSmallScreen()&&!S.race.warned){S.race.warned=1;toast('화면이 너무 좁아요. 동시에 던지기는 전자칠판·패드·PC에서 해 주세요.',3200)}});
+
 /* ═════════ 대결 설정: 엠블럼으로 구단 고르기 ═════════ */
 function openDuelSetup(){
- const sv=store.get('duel6',{a:null,b:null,limit:30});let side=sv.a==null?'a':sv.b==null?'b':'a';
- const tileHtml=()=>CLUBS.map((c,i)=>{const who=sv.a===i?'a':sv.b===i?'b':'';return `<button type="button" class="club${c.giant?' giant':''}${who?' on '+who:''}" data-i="${i}" style="--tc:${c.c}" aria-pressed="${!!who}" aria-label="${c.n}">${c.giant?'<span class="shine"></span>':''}${emblem(c,1)}${who?`<span class="tag">${who==='a'?'1P 초':'2P 말'}</span>`:''}</button>`}).join('');
- const slotHtml=s=>{const i=sv[s],c=i!=null?CLUBS[i]:null;return `<button type="button" class="pickslot${side===s?' active':''}" data-side="${s}">${c?emblem(c,1):'<span class="q">?</span>'}<b>${c?c.n:(s==='a'?'1P 고르기':'2P 고르기')}</b><span>${s==='a'?'초 공격':'말 공격'}</span></button>`};
- const m=modal(`<div class="dhead"><h2 class="disp">대결하기</h2><p>9회말까지 0 : 0, 연장전! 두 사람이 각자 구단을 고르세요.</p></div>
+ const sv=store.get('duel6',{a:null,b:null,limit:30});if(sv.style!=='race')sv.style='turn';const RC=()=>sv.style==='race';let side=sv.a==null?'a':sv.b==null?'b':'a';
+ const tileHtml=()=>CLUBS.map((c,i)=>{const who=sv.a===i?'a':sv.b===i?'b':'';return `<button type="button" class="club${c.giant?' giant':''}${who?' on '+who:''}" data-i="${i}" style="--tc:${c.c}" aria-pressed="${!!who}" aria-label="${c.n}">${c.giant?'<span class="shine"></span>':''}${emblem(c,1)}${who?`<span class="tag">${who==='a'?(RC()?'1P 왼쪽':'1P 초'):(RC()?'2P 오른쪽':'2P 말')}</span>`:''}</button>`}).join('');
+ const slotHtml=s=>{const i=sv[s],c=i!=null?CLUBS[i]:null;return `<button type="button" class="pickslot${side===s?' active':''}" data-side="${s}">${c?emblem(c,1):'<span class="q">?</span>'}<b>${c?c.n:(s==='a'?'1P 고르기':'2P 고르기')}</b><span>${RC()?(s==='a'?'왼쪽 화면':'오른쪽 화면'):(s==='a'?'초 공격':'말 공격')}</span></button>`};
+ const styleHtml=()=>`<div class="dstyle" role="group" aria-label="대결 방식"><button type="button" data-style="turn" class="${RC()?'':'on'}" aria-pressed="${!RC()}">⚾ 번갈아 던지기<small>같은 문제를 한 구씩 번갈아</small></button><button type="button" data-style="race" class="${RC()?'on':''}" aria-pressed="${RC()}">⚡ 동시에 던지기<small>화면을 반씩, 각자 다른 문제</small></button></div>
+  <p class="dwarn ${RC()&&isSmallScreen()?'':'hide'}" id="dWarn">⚠️ 동시에 던지기는 <b>전자칠판·패드·PC</b>처럼 큰 화면에서만 할 수 있어요. 휴대폰에서는 '번갈아 던지기'를 골라 주세요.</p>`;
+ const m=modal(`<div class="dhead"><h2 class="disp">대결하기</h2><p id="dLead">${RC()?'화면을 반씩 나눠 동시에! 먼저 홈런을 치는 팀이 이겨요.':'9회말까지 0 : 0, 연장전! 두 사람이 각자 구단을 고르세요.'}</p></div><div id="dStyle">${styleHtml()}</div>
   <div class="matchup pick" id="pickTop">${slotHtml('a')}<i>VS</i>${slotHtml('b')}</div>
   <div class="clubgrid" id="clubGrid">${tileHtml()}</div>
-  <div class="acts"><span class="duelopts"><label for="tlSel">한 번 공격</label><select id="tlSel">${[[0,'제한 없음'],[20,'20초'],[30,'30초'],[45,'45초']].map(([v,t])=>`<option value="${v}" ${v===sv.limit?'selected':''}>${t}</option>`).join('')}</select></span><span class="sp"></span><button class="btn ghost" data-x="close">취소</button><button class="btn clay" data-x="start">대결 시작</button></div>`,'duelsheet');
- const redraw=()=>{$('#pickTop').innerHTML=slotHtml('a')+'<i>VS</i>'+slotHtml('b');$('#clubGrid').innerHTML=tileHtml()};
+  <div class="acts"><span class="duelopts${RC()?' hide':''}" id="dOpts"><label for="tlSel">한 번 공격</label><select id="tlSel">${[[0,'제한 없음'],[20,'20초'],[30,'30초'],[45,'45초']].map(([v,t])=>`<option value="${v}" ${v===sv.limit?'selected':''}>${t}</option>`).join('')}</select></span><span class="sp"></span><button class="btn ghost" data-x="close">취소</button><button class="btn clay" data-x="start">대결 시작</button></div>`,'duelsheet');
+ const redraw=()=>{$('#pickTop').innerHTML=slotHtml('a')+'<i>VS</i>'+slotHtml('b');$('#clubGrid').innerHTML=tileHtml();$('#dStyle').innerHTML=styleHtml();$('#dOpts').classList.toggle('hide',RC());$('#dLead').textContent=RC()?'화면을 반씩 나눠 동시에! 먼저 홈런을 치는 팀이 이겨요.':'9회말까지 0 : 0, 연장전! 두 사람이 각자 구단을 고르세요.'};
  m.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.style){sv.style=b.dataset.style;Sfx.tap();redraw();if(RC()&&isSmallScreen())toast('휴대폰에서는 동시에 던지기를 할 수 없어요.',2600);return}
   if(b.dataset.side){side=b.dataset.side;redraw();return}
   if(b.dataset.i!=null){const i=+b.dataset.i,other=side==='a'?'b':'a';
    if(sv[other]===i){sv[other]=sv[side]}
@@ -1441,7 +1584,9 @@ function openDuelSetup(){
    if(sv[other]==null)side=other;redraw();return}
   if(b.dataset.x==='close')closeModal();
   if(b.dataset.x==='start'){if(sv.a==null||sv.b==null){toast('두 팀을 모두 골라 주세요.');return}
+   if(RC()&&isSmallScreen()){toast('동시에 던지기는 전자칠판·패드·PC에서만 할 수 있어요.',3000);return}
    sv.limit=+$('#tlSel').value;store.set('duel6',sv);closeModal();
+   if(RC()){startRace([CLUBS[sv.a],CLUBS[sv.b]]);return}
    S.duel={teams:[CLUBS[sv.a],CLUBS[sv.b]],limit:sv.limit,half:0,winner:null};
    showGame();newDuel()}
  });
@@ -1456,7 +1601,7 @@ function preloadLogos(){CLUBS.forEach(c=>{const i=new Image();i.decoding='async'
  const btns=document.querySelectorAll('[data-go],#playBall');btns.forEach(b=>b.disabled=true);
  try{const r=await fetch('cities.json');if(r.ok){const j=await r.json();if(Array.isArray(j)&&j.length>=10)CITIES=j}}catch(e){}
  renderStart();if(S.mode==='kr')loadKorea().then(renderStart);
- loadWorld();window.__cb=S;
+ loadWorld();window.__cb=S;window.__race=()=>S.race;
  btns.forEach(b=>b.disabled=false);
  if(window.claude&&typeof window.claude.use==='function'){
   window.claude.use('sample').then(s=>{S.sample=s||null;if(S.g&&S.g.phase!=='play')renderMain()}).catch(()=>{});
